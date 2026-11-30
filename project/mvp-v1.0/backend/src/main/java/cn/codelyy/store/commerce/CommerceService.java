@@ -13,7 +13,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -87,15 +90,16 @@ public class CommerceService {
     public Order checkout(Long customerId, Checkout request) {
         Customer customer = lockCustomer(customerId);
         List<Long> ids = uniqueIds(request.productIds());
-        String signature = "cart:" + ids;
+        String signature = "cart:" + ids + ":" + request.addressId() + ":" + request.channel();
         Optional<ShopOrder> existing = replay(customerId, request.requestId(), signature);
         if (existing.isPresent()) return view(existing.get());
 
         List<ShoppingEntry> selected = selectedCart(customerId, ids);
         var order = new ShopOrder(customer, request.requestId(), signature);
+        order.requirePayment(request.channel(), address(customerId, request.addressId()).view());
         for (ShoppingEntry row : selected) {
             Product product = lockProduct(row.product.getId());
-            reserve(product, row.quantity);
+            requireStock(product, row.quantity);
             order.addLine(product, row.quantity, null);
             db.remove(row);
         }
@@ -109,7 +113,7 @@ public class CommerceService {
         if (design.text().isBlank() && design.motif().equals("none"))
             throw ApiException.badRequest("请至少添加文字或图案");
         String signature = String.join(":", "custom", productId.toString(), design.template(),
-                design.color(), design.motif(), design.text());
+                design.color(), design.motif(), request.addressId().toString(), request.channel().name(), design.text());
         Optional<ShopOrder> existing = replay(customerId, request.requestId(), signature);
         if (existing.isPresent()) return view(existing.get());
 
@@ -122,8 +126,9 @@ public class CommerceService {
         CustomChoice color = requiredChoice(options.colors(), design.color(), "配色");
         if (!options.allowText() && !design.text().isEmpty())
             throw ApiException.badRequest("该商品不接受定制文字");
-        reserve(product, 1);
+        requireStock(product, 1);
         ShopOrder order = new ShopOrder(customer, request.requestId(), signature);
+        order.requirePayment(request.channel(), address(customerId, request.addressId()).view());
         order.addLine(product, 1, new Design(design.template(), design.text(), motif.value(), color.value(),
                 motif.label(), color.label()));
         db.persist(order);
@@ -146,6 +151,8 @@ public class CommerceService {
     public Order advance(Long id, Status next) {
         ShopOrder order = lockOrder(id);
         if (order.status.next() != next) throw ApiException.conflict("订单只能按流程推进一步");
+        if (next == Status.SHIPPING && order.channel != null)
+            throw ApiException.conflict("请填写物流服务商和运单号后发货");
         order.changeStatus(next);
         return view(order);
     }
@@ -156,16 +163,235 @@ public class CommerceService {
         if (order.status == Status.CANCELLED) return view(order);
         if (order.status == Status.COMPLETED || (customerId != null && order.status == Status.SHIPPING))
             throw ApiException.conflict("订单当前不可取消");
-        for (var line : order.items.stream().sorted(Comparator.comparing(x -> x.productId)).toList()) {
-            Product product = lockProduct(line.productId);
-            product.setStock(Math.addExact(product.getStock(), line.quantity));
-            if (product.isOrderSoldOut()) {
-                product.setStatus(ProductStatus.ON_SALE);
-                product.setOrderSoldOut(false);
+        if (order.status != Status.PENDING_PAYMENT) {
+            var cases = supportCases(order.id);
+            for (var line : sortedLines(order)) {
+                int index = order.items.indexOf(line);
+                int returned = (int) cases.stream().filter(s -> s.lineIndex == index && s.status == SupportStatus.COMPLETED
+                        && s.resolution == Resolution.RETURN_REFUND).count();
+                restoreStock(line.productId, line.quantity - returned);
             }
+            if (order.paidAt != null) refund(order, order.total.subtract(refunded(order)));
+            cases.stream().filter(s -> s.status != SupportStatus.COMPLETED && s.status != SupportStatus.CANCELLED)
+                    .forEach(s -> s.move(SupportStatus.CANCELLED));
         }
         order.changeStatus(Status.CANCELLED);
         return view(order);
+    }
+
+
+    @Transactional(readOnly=true)
+    public Order order(Long id, Long customerId) {
+        var order = db.find(ShopOrder.class, id);
+        checkOrderOwner(order, customerId);
+        return view(order);
+    }
+
+    private void checkOrderOwner(ShopOrder order, Long customerId) {
+        if (order == null || customerId != null && !customerId.equals(order.customer.getId()))
+            throw ApiException.notFound("订单不存在");
+    }
+
+    @Transactional(readOnly=true)
+    public List<Address> addresses(Long customerId) {
+        return addressRows(customerId).stream().map(ShippingAddress::view).toList();
+    }
+
+    private List<ShippingAddress> addressRows(Long customerId) {
+        return db.createQuery("select a from ShippingAddress a where a.customer.id = :customer order by a.defaultAddress desc, a.id", ShippingAddress.class)
+                .setParameter("customer", customerId).getResultList();
+    }
+
+    private ShippingAddress address(Long customerId, Long id) {
+        ShippingAddress result = db.find(ShippingAddress.class, id);
+        if (result == null || !customerId.equals(result.customer.getId())) throw ApiException.notFound("收货地址不存在");
+        return result;
+    }
+
+    public Address saveAddress(Long customerId, Long id, AddressInput input) {
+        var customer = lockCustomer(customerId);
+        var all = addressRows(customerId);
+        ShippingAddress row = id == null ? new ShippingAddress() : address(customerId, id);
+        boolean selected = input.primary() || row.defaultAddress || all.isEmpty();
+        if (selected) all.forEach(item -> item.defaultAddress = false);
+        row.customer = customer;
+        row.edit(input, selected);
+        if (id == null) db.persist(row);
+        return row.view();
+    }
+
+    public void deleteAddress(Long customerId, Long id) {
+        lockCustomer(customerId);
+        var row = address(customerId, id);
+        if (row.defaultAddress) addressRows(customerId).stream().filter(a -> !a.id.equals(id)).findFirst()
+                .ifPresent(a -> a.defaultAddress = true);
+        db.remove(row);
+    }
+
+    public Order pay(Long id, Long customerId, Pay request) {
+        var order = lockOrder(id);
+        checkOrderOwner(order, customerId);
+        if (order.paidAt != null && order.status != Status.CANCELLED) return view(order);
+        if (order.status != Status.PENDING_PAYMENT) throw ApiException.conflict("该订单当前不可支付");
+        if (!order.createdAt.plusHours(24).isAfter(LocalDateTime.now())) {
+            order.changeStatus(Status.CANCELLED);
+            return view(order);
+        }
+        // 验收用模拟渠道；只有确认成功时才写支付流水并扣库存。
+        if (request.result() == PaymentResult.SUCCESS) {
+            for (var line : sortedLines(order)) reserve(lockProduct(line.productId), line.quantity);
+            order.paymentReference = "SIM-" + UUID.randomUUID();
+            order.paidAt = LocalDateTime.now();
+            order.changeStatus(Status.PAID);
+        }
+        order.lastPaymentResult = request.result();
+        return view(order);
+    }
+
+    @Scheduled(fixedDelay=30_000)
+    public void expirePendingOrders() {
+        var cutoff = LocalDateTime.now().minusHours(24);
+        var ids = db.createQuery("select o.id from ShopOrder o where o.status = :status and o.createdAt <= :cutoff order by o.id", Long.class)
+                .setParameter("status", Status.PENDING_PAYMENT).setParameter("cutoff", cutoff).setMaxResults(100).getResultList();
+        for (Long id : ids) {
+            var order = lockOrder(id);
+            if (order.status == Status.PENDING_PAYMENT && !order.createdAt.isAfter(cutoff)) order.changeStatus(Status.CANCELLED);
+        }
+    }
+
+    public Order dispatch(Long id, Dispatch shipment) {
+        var order = lockOrder(id);
+        if (order.status != Status.PREPARED || order.paidAt == null)
+            throw ApiException.conflict("只有已支付并备货完成的订单可以录入物流发货");
+        order.carrier = shipment.carrier();
+        order.trackingNumber = shipment.trackingNumber();
+        order.shippedAt = LocalDateTime.now();
+        order.changeStatus(Status.SHIPPING);
+        return view(order);
+    }
+
+    private List<ShopOrder.Line> sortedLines(ShopOrder order) {
+        return order.items.stream().sorted(Comparator.comparing(line -> line.productId)).toList();
+    }
+
+    private BigDecimal refunded(ShopOrder order) {
+        return order.refundedAmount == null ? BigDecimal.ZERO : order.refundedAmount;
+    }
+
+    private void refund(ShopOrder order, BigDecimal amount) {
+        if (amount.signum() <= 0) return;
+        if (order.paidAt == null || refunded(order).add(amount).compareTo(order.total) > 0)
+            throw ApiException.conflict("退款超出原支付金额");
+        order.refundedAmount = refunded(order).add(amount);
+        order.refundedAt = LocalDateTime.now();
+    }
+
+    private void restoreStock(Long productId, int quantity) {
+        if (quantity <= 0) return;
+        var product = lockProduct(productId);
+        product.setStock(Math.addExact(product.getStock(), quantity));
+        if (product.isOrderSoldOut()) {
+            product.setStatus(ProductStatus.ON_SALE);
+            product.setOrderSoldOut(false);
+        }
+    }
+
+    public Support applySupport(Long id, Long customerId, SupportRequest request) {
+        var order = lockOrder(id);
+        checkOrderOwner(order, customerId);
+        if (order.paidAt == null || order.status == Status.CANCELLED) throw ApiException.conflict("仅已支付且未取消的订单可申请售后");
+        int line = request.lineIndex();
+        if (line >= order.items.size()) throw ApiException.badRequest("订单明细不存在");
+        long used = supportCases(id).stream().filter(s -> s.lineIndex == line && s.status != SupportStatus.CANCELLED).count();
+        if (used >= order.items.get(line).quantity) throw ApiException.conflict("该商品没有剩余可申请售后的件数");
+        request.images().forEach(this::validateSupportImage);
+        var item = new AfterSalesCase();
+        item.order = order;
+        item.lineIndex = line;
+        item.title = request.title().strip();
+        item.description = request.description().strip();
+        item.images.addAll(request.images());
+        item.move(SupportStatus.SUBMITTED);
+        db.persist(item);
+        return supportView(item);
+    }
+
+    private void validateSupportImage(String data) {
+        String[] parts = data.split(",", 2);
+        boolean ok = false;
+        if (parts.length == 2) try {
+            byte[] bytes = Base64.getDecoder().decode(parts[1]);
+            if (bytes.length <= 1024 * 1024 && bytes.length >= 12) {
+                ok = switch (parts[0]) {
+                    case "data:image/png;base64" -> bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
+                    case "data:image/jpeg;base64" -> bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff;
+                    case "data:image/webp;base64" -> new String(bytes, 0, 4, java.nio.charset.StandardCharsets.US_ASCII).equals("RIFF")
+                            && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.US_ASCII).equals("WEBP");
+                    default -> false;
+                };
+            }
+        } catch (IllegalArgumentException ignored) { /* 无效的 Base64 */ }
+        if (!ok) throw ApiException.badRequest("售后图片须为 PNG、JPEG 或 WebP，且单张不超过 1 MB");
+    }
+
+    private List<AfterSalesCase> supportCases(Long orderId) {
+        return db.createQuery("select a from AfterSalesCase a where a.order.id = :id order by a.id desc", AfterSalesCase.class)
+                .setParameter("id", orderId).getResultList();
+    }
+
+    @Transactional(readOnly=true)
+    public List<Support> orderSupport(Long orderId, Long customerId) {
+        checkOrderOwner(db.find(ShopOrder.class, orderId), customerId);
+        return supportCases(orderId).stream().map(this::supportView).toList();
+    }
+
+    @Transactional(readOnly=true)
+    public PageView<Support> allSupport(int page, int size) {
+        var items = db.createQuery("select a from AfterSalesCase a join fetch a.order order by a.id desc", AfterSalesCase.class)
+                .setFirstResult(page * size).setMaxResults(size).getResultList().stream().map(this::supportView).toList();
+        var count = db.createQuery("select count(a) from AfterSalesCase a", Long.class).getSingleResult();
+        return new PageView<>(items, count, page, size);
+    }
+
+    public Support handleSupport(Long id, SupportUpdate request) {
+        Long orderId = db.createQuery("select a.order.id from AfterSalesCase a where a.id = :id", Long.class)
+                .setParameter("id", id).getResultStream().findFirst().orElseThrow(() -> ApiException.notFound("售后单不存在"));
+        var order = lockOrder(orderId);
+        var item = db.find(AfterSalesCase.class, id);
+        if (order.status == Status.CANCELLED) throw ApiException.conflict("订单已取消");
+        switch (request.action()) {
+            case ACCEPT -> moveSupport(item, SupportStatus.SUBMITTED, SupportStatus.NEGOTIATING);
+            case REQUIRE_RETURN -> moveSupport(item, SupportStatus.NEGOTIATING, SupportStatus.WAITING_RETURN);
+            case RECEIVE -> moveSupport(item, SupportStatus.WAITING_RETURN, SupportStatus.RECEIVED);
+            case FINISH -> {
+                var result = request.resolution();
+                if (result == null) throw ApiException.badRequest("请选择处理结果");
+                var expected = result == Resolution.REFUND ? SupportStatus.NEGOTIATING : SupportStatus.RECEIVED;
+                moveSupport(item, expected, SupportStatus.COMPLETED);
+                item.resolution = result;
+                var line = order.items.get(item.lineIndex);
+                if (result == Resolution.RETURN_REFUND) restoreStock(line.productId, 1);
+                if (result != Resolution.EXCHANGE) {
+                    refund(order, line.unitPrice);
+                    item.refundAmount = line.unitPrice;
+                }
+            }
+        }
+        return supportView(item);
+    }
+
+    private void moveSupport(AfterSalesCase item, SupportStatus expected, SupportStatus next) {
+        if (item.status != expected) throw ApiException.conflict("当前售后状态不允许此操作");
+        item.move(next);
+    }
+
+    private Support supportView(AfterSalesCase item) {
+        var order = item.order;
+        var line = order.items.get(item.lineIndex);
+        return new Support(item.id, order.id, item.lineIndex, line.name, line.unitPrice, order.customer.getUsername(),
+                item.title, item.description, List.copyOf(item.images), item.status, item.resolution, item.refundAmount,
+                item.refundAmount == null ? null : order.channel,
+                item.timeline.stream().map(step -> new SupportEvent(step.status, step.time)).toList());
     }
 
     public CustomSettings configure(Long id, CustomSettings settings) {
@@ -193,9 +419,13 @@ public class CommerceService {
     @Transactional(readOnly=true)
     public CustomSettings sellerCustomization(Long id) { return settings(product(id)); }
 
-    private void reserve(Product product, int quantity) {
+    private void requireStock(Product product, int quantity) {
         if (product.getStatus() != ProductStatus.ON_SALE || product.getStock() < quantity)
             throw ApiException.conflict("商品库存不足或不可购买：" + product.getName());
+    }
+
+    private void reserve(Product product, int quantity) {
+        requireStock(product, quantity);
         product.setStock(product.getStock() - quantity);
         if (product.getStock() == 0) {
             product.setStatus(ProductStatus.DELISTED);
@@ -281,7 +511,12 @@ public class CommerceService {
         return new Order(order.id, order.status, order.total, order.createdAt, order.customer.getUsername(),
                 order.items.stream().map(line -> new OrderLine(line.productId, line.name, line.unitPrice,
                         line.quantity, line.design(), line.artisanName)).toList(),
-                order.timeline.stream().map(event -> new Event(event.status, event.time)).toList());
+                order.timeline.stream().map(event -> new Event(event.status, event.time)).toList(),
+                order.channel == null ? null : order.createdAt.plusHours(24),
+                order.channel == null ? null : new Delivery(order.deliveryRecipient, order.deliveryPhone, order.deliveryRegion, order.deliveryDetail),
+                order.channel == null ? null : new Payment(order.channel, order.total, order.paymentReference,
+                        order.paidAt, order.lastPaymentResult, refunded(order), order.refundedAt),
+                order.carrier == null ? null : new Shipment(order.carrier, order.trackingNumber, order.shippedAt));
     }
 
     private CustomSettings settings(Product product) {

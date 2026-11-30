@@ -1,0 +1,66 @@
+{
+  "id": "API-02-S01",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-02",
+  "requirement": "C1、C2",
+  "title": "定制下单：可定制商品",
+  "method": "状态转换",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/products/${product}/customization",
+      "status": 200,
+      "session": "seller",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/products/${product}/custom-orders",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/items/0/design/text": "挑战C"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    }
+  ]
+}

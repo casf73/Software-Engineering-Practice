@@ -13,14 +13,26 @@ export const commerceApi = {
   removeFavorite: productId => http.delete(`/customer/favorites/${productId}`),
 
   // 下单
-  checkout: (productIds, requestId) => http.post('/customer/checkout', { requestId, productIds }),
-  customOrder: (productId, design, requestId) =>
-    http.post(`/customer/products/${productId}/custom-orders`, { requestId, design }),
+  checkout: (productIds, requestId, fulfillment) => http.post('/customer/checkout', { requestId, productIds, ...fulfillment }),
+  customOrder: (productId, design, requestId, fulfillment) =>
+    http.post(`/customer/products/${productId}/custom-orders`, { requestId, design, ...fulfillment }),
   customization: productId => http.get(`/public/products/${productId}/customization`),
 
   // 卖家定制设置
   sellerCustomization: productId => http.get(`/seller/products/${productId}/customization`),
   configure: (productId, settings) => http.put(`/seller/products/${productId}/customization`, settings),
+
+  addresses: () => http.get('/customer/addresses'),
+  addAddress: data => http.post('/customer/addresses', data),
+  updateAddress: (id, data) => http.put('/customer/addresses/' + id, data),
+  deleteAddress: id => http.delete('/customer/addresses/' + id),
+  order: id => http.get('/customer/shop-orders/' + id),
+  pay: (id, result) => http.post('/customer/shop-orders/' + id + '/payment', { result }),
+  ship: (id, data) => http.put('/seller/shop-orders/' + id + '/shipment', data),
+  orderSupport: id => http.get('/customer/shop-orders/' + id + '/after-sales'),
+  applySupport: (id, data) => http.post('/customer/shop-orders/' + id + '/after-sales', data),
+  sellerSupport: params => http.get('/seller/after-sales', { params }),
+  handleSupport: (id, action, resolution) => http.put('/seller/after-sales/' + id, { action, resolution }),
 
   // 商城订单
   orders: params => http.get('/customer/shop-orders', { params }),

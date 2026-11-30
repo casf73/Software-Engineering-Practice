@@ -1,0 +1,15 @@
+{
+  "id": "C3-F05",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C3",
+  "requirement": "C3",
+  "title": "仅退款不回补库存",
+  "method": "事务一致性",
+  "steps": [
+    {
+      "action": "已支付 28 元、库存 2，卖家受理后选仅退款。",
+      "expected": "退款金额按订单单价固定为 28 元；库存保持 2。"
+    }
+  ]
+}

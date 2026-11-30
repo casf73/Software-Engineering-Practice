@@ -1,0 +1,104 @@
+{
+  "id": "API-09-S03",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-09",
+  "requirement": "C3",
+  "title": "买家售后查询：他人不可查询",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "ALIPAY"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/after-sales",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "SUBMITTED",
+        "/lineIndex": 0
+      },
+      "capture": {
+        "case": "/id"
+      },
+      "bodyFile": "请求数据08.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "other",
+      "bodyFile": "请求数据09.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders/${order}/after-sales",
+      "status": 404,
+      "session": "other"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "productIds": [
+    "${product}"
+  ],
+  "addressId": null,
+  "channel": "ALIPAY",
+  "requestId": "challenge-501"
+}

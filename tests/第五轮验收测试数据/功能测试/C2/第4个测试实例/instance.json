@@ -1,0 +1,15 @@
+{
+  "id": "C2-F04",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C2",
+  "requirement": "C2",
+  "title": "一次性改选地址",
+  "method": "快照测试",
+  "steps": [
+    {
+      "action": "A 为默认、B 为非默认。确认下单时选 B；随后查看地址管理。",
+      "expected": "订单收货地址为 B；地址管理仍显示 A 默认。"
+    }
+  ]
+}

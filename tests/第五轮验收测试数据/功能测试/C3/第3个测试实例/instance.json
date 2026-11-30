@@ -1,0 +1,15 @@
+{
+  "id": "C3-F03",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C3",
+  "requirement": "C3",
+  "title": "发货前仍可售后",
+  "method": "状态转换",
+  "steps": [
+    {
+      "action": "已付款未备货订单，提交申请后用卖家账号受理。",
+      "expected": "可发起；受理后显示线下协商中。"
+    }
+  ]
+}

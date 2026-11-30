@@ -30,10 +30,11 @@
         </li>
       </ul>
       <p class="checkout-total">共 {{ totalQuantity }} 件 · 合计 ¥{{ formatPrice(totalCents / 100) }}</p>
+      <CheckoutFulfillment v-if="checkoutOpen" v-model="fulfillment" :disabled="busy" />
       <el-alert v-if="checkoutError" :title="checkoutError" type="error" :closable="false" />
       <template #footer>
         <el-button :disabled="busy" @click="checkoutOpen = false">返回购物车</el-button>
-        <el-button type="primary" :loading="busy" :disabled="!selectedRows.length" @click="checkout">确认下单</el-button>
+        <el-button type="primary" :loading="busy" :disabled="!selectedRows.length || !fulfillment" @click="checkout">提交并去支付</el-button>
       </template>
     </el-dialog>
   </main>
@@ -45,6 +46,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import PageHeader from '../components/common/PageHeader.vue'
 import ProductImage from '../components/common/ProductImage.vue'
+import CheckoutFulfillment from '../components/CheckoutFulfillment.vue'
 import { commerceApi, newOrderRequestId } from '../api/commerceApi'
 import { apiErrorMessage } from '../api/http'
 import { formatPrice } from '../utils/format'
@@ -60,6 +62,7 @@ const busy = ref(false)
 const error = ref('')
 const checkoutOpen = ref(false)
 const checkoutError = ref('')
+const fulfillment = ref(null)
 const selectedRows = computed(() => rows.value.filter(row => selected.value.includes(row.productId)))
 const lineTotalCents = row => Math.round(Number(row.price) * 100) * row.quantity
 const totalCents = computed(() => selectedRows.value.reduce((sum, row) => sum + lineTotalCents(row), 0))
@@ -106,23 +109,23 @@ function remove(row) {
 function move() { return act(() => commerceApi.move([...selected.value])) }
 
 async function checkout() {
-  if (busy.value || !checkoutOpen.value || !selectedRows.value.length) return
+  if (busy.value || !checkoutOpen.value || !selectedRows.value.length || !fulfillment.value) return
   const ids = selectedRows.value.map(row => row.productId).sort((a, b) => a - b)
-  const signature = ids.join(',')
+  const signature = JSON.stringify([ids, fulfillment.value])
   if (pendingCheckout?.signature !== signature) pendingCheckout = { signature, key: newOrderRequestId() }
   busy.value = true
   checkoutError.value = ''
   try {
-    await commerceApi.checkout(ids, pendingCheckout.key)
+    const { data } = await commerceApi.checkout(ids, pendingCheckout.key, fulfillment.value)
     pendingCheckout = null
     checkoutOpen.value = false
     ElMessage.success('订单已生成')
-    await router.push('/customer/shop-orders')
+    await router.push({ name: 'customer-payment', params: { id: data.id } })
   } catch (e) { checkoutError.value = apiErrorMessage(e) }
   finally { busy.value = false }
 }
 
-watch(checkoutOpen, open => { if (open) checkoutError.value = '' })
+watch(checkoutOpen, open => { fulfillment.value = null; if (open) checkoutError.value = '' })
 watch(cart, () => { checkoutOpen.value = false; rows.value = []; selected.value = []; load() }, { immediate: true })
 </script>
 

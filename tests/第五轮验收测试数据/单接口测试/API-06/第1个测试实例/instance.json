@@ -1,0 +1,34 @@
+{
+  "id": "API-06-S01",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-06",
+  "requirement": "C2",
+  "title": "地址删除：删除地址",
+  "method": "等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/customer/addresses/${address}",
+      "status": 204,
+      "session": "buyer"
+    }
+  ]
+}

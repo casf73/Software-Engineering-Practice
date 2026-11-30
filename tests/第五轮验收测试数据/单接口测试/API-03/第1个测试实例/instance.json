@@ -1,0 +1,27 @@
+{
+  "id": "API-03-S01",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-03",
+  "requirement": "C2",
+  "title": "地址查询：空列表",
+  "method": "边界值分析",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/addresses",
+      "status": 200,
+      "session": "buyer",
+      "absent": [
+        "/0"
+      ]
+    }
+  ]
+}

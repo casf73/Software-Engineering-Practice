@@ -1,0 +1,15 @@
+{
+  "id": "C2-F02",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C2",
+  "requirement": "C2",
+  "title": "多个地址唯一默认",
+  "method": "一致性",
+  "steps": [
+    {
+      "action": "地址 A 已默认，新增地址 B（学府路 20 号），对 B 点击设为默认。",
+      "expected": "只有 B 显示默认；A 仍存在。"
+    }
+  ]
+}

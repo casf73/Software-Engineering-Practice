@@ -1,0 +1,76 @@
+{
+  "id": "API-02-S05",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-02",
+  "requirement": "C1、C2",
+  "title": "定制下单：无权使用他人地址",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/products/${product}/customization",
+      "status": 200,
+      "session": "seller",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "other",
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "other",
+      "capture": {
+        "otherAddress": "/id"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/products/${product}/custom-orders",
+      "status": 404,
+      "session": "buyer",
+      "bodyFile": "请求数据08.json"
+    }
+  ]
+}

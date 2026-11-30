@@ -48,9 +48,10 @@
     <AppDialog v-model="confirmOpen" title="确认定制订单">
       <p>{{ product.name }} · 1 件 · ¥{{ formatPrice(product.price) }}</p>
       <GiftPreview v-if="confirmed" :design="confirmed" />
+      <CheckoutFulfillment v-if="confirmOpen" v-model="fulfillment" :disabled="busy" />
       <template #footer>
         <el-button :disabled="busy" @click="confirmOpen = false">返回修改</el-button>
-        <el-button type="primary" :loading="busy" @click="submitDesign">生成定制订单</el-button>
+        <el-button type="primary" :loading="busy" :disabled="!fulfillment" @click="submitDesign">生成定制订单并去支付</el-button>
       </template>
     </AppDialog>
 
@@ -73,6 +74,7 @@ import { formatPrice } from '../utils/format'
 import { defaultOptions, templateLabels } from '../utils/customizationOptions'
 import AppDialog from './common/AppDialog.vue'
 import GiftPreview from './GiftPreview.vue'
+import CheckoutFulfillment from './CheckoutFulfillment.vue'
 
 const { product, studio } = defineProps({ product: { type: Object, required: true }, studio: Boolean })
 const route = useRoute()
@@ -84,6 +86,7 @@ const settingsLoading = ref(true)
 const settingsError = ref('')
 const artisanOpen = ref(false)
 const confirmOpen = ref(false)
+const fulfillment = ref(null)
 const confirmed = ref(null)
 const design = reactive({ template: 'classic', text: '', motif: 'none', color: 'ink' })
 const draftKey = `custom-design-${product.id}`
@@ -157,20 +160,22 @@ function fillExample() {
 
 function confirmDesign() {
   if (!requireLogin()) return
-  const signature = JSON.stringify(design)
-  if (signature !== confirmedSignature) requestId = newOrderRequestId()
-  confirmedSignature = signature
+  fulfillment.value = null
   confirmed.value = { ...design }
   confirmOpen.value = true
 }
 
 function submitDesign() {
+  if (!fulfillment.value) return
   return act(async () => {
-    await commerceApi.customOrder(product.id, confirmed.value, requestId)
+    const signature = JSON.stringify([confirmed.value, fulfillment.value])
+    if (signature !== confirmedSignature) requestId = newOrderRequestId()
+    confirmedSignature = signature
+    const { data } = await commerceApi.customOrder(product.id, confirmed.value, requestId, fulfillment.value)
     confirmOpen.value = false
     try { sessionStorage.removeItem(draftKey) } catch { /* 不影响已生成订单 */ }
     ElMessage.success('定制订单已生成')
-    router.push('/customer/shop-orders')
+    router.push({ name: 'customer-payment', params: { id: data.id } })
   })
 }
 

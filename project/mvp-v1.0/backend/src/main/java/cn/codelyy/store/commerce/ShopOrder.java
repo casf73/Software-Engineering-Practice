@@ -1,6 +1,6 @@
 package cn.codelyy.store.commerce;
 
-import cn.codelyy.store.api.CommerceModels.Design;
+import cn.codelyy.store.api.CommerceModels.*;
 import cn.codelyy.store.domain.Customer;
 import cn.codelyy.store.domain.Product;
 import jakarta.persistence.*;
@@ -13,11 +13,12 @@ import java.util.List;
 @Table(name="shop_orders", uniqueConstraints=@UniqueConstraint(columnNames={"customer_id","request_id"}))
 public class ShopOrder {
     public enum Status {
-        PLACED, CONFIRMED, PREPARED, SHIPPING, COMPLETED, CANCELLED;
+        PLACED, PENDING_PAYMENT, PAID, CONFIRMED, PREPARED, SHIPPING, COMPLETED, CANCELLED;
 
         Status next() {
             return switch (this) {
-                case PLACED -> CONFIRMED;
+                case PLACED, PAID -> CONFIRMED;
+                case PENDING_PAYMENT -> null;
                 case CONFIRMED -> PREPARED;
                 case PREPARED -> SHIPPING;
                 case SHIPPING -> COMPLETED;
@@ -30,7 +31,22 @@ public class ShopOrder {
     @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name="customer_id") Customer customer;
     @Column(name="request_id", nullable=false, length=64) String requestId;
     @Column(nullable=false, length=4096) String requestSignature;
-    @Enumerated(EnumType.STRING) @Column(nullable=false) Status status;
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(nullable=false, length=24) Status status;
+    @Enumerated(EnumType.STRING) Channel channel;
+    @Enumerated(EnumType.STRING) PaymentResult lastPaymentResult;
+    @Column(length=64) String paymentReference;
+    LocalDateTime paidAt;
+    LocalDateTime refundedAt;
+    @Column(precision=24, scale=2) BigDecimal refundedAmount;
+    @Column(length=80) String deliveryRecipient;
+    @Column(length=30) String deliveryPhone;
+    @Column(length=200) String deliveryRegion;
+    @Column(length=200) String deliveryDetail;
+    @Enumerated(EnumType.STRING) Carrier carrier;
+    @Column(length=64) String trackingNumber;
+    LocalDateTime shippedAt;
     @Column(nullable=false, precision=24, scale=2) BigDecimal total = BigDecimal.ZERO;
     @Column(nullable=false) LocalDateTime createdAt;
     @ElementCollection @CollectionTable(name="shop_order_lines", joinColumns=@JoinColumn(name="order_id"))
@@ -46,6 +62,15 @@ public class ShopOrder {
         this.requestSignature = requestSignature;
         createdAt = LocalDateTime.now();
         changeStatus(Status.PLACED);
+    }
+
+    void requirePayment(Channel channel, Address address) {
+        this.channel = channel;
+        deliveryRecipient = address.recipient();
+        deliveryPhone = address.phone();
+        deliveryRegion = address.region();
+        deliveryDetail = address.detail();
+        changeStatus(Status.PENDING_PAYMENT);
     }
 
     void changeStatus(Status next) {
@@ -97,7 +122,9 @@ public class ShopOrder {
 
     @Embeddable
     public static class Milestone {
-        @Enumerated(EnumType.STRING) @Column(name="event_status", nullable=false) Status status;
+        @Enumerated(EnumType.STRING)
+        @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+        @Column(name="event_status", nullable=false, length=24) Status status;
         @Column(name="event_time", nullable=false) LocalDateTime time;
 
         protected Milestone() {}

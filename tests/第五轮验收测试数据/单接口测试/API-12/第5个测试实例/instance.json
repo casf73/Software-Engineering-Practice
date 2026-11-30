@@ -1,0 +1,24 @@
+{
+  "id": "API-12-S05",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-12",
+  "requirement": "C3",
+  "title": "卖家售后列表：买家不能查询店铺售后",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/after-sales",
+      "status": 401,
+      "session": "buyer"
+    }
+  ]
+}

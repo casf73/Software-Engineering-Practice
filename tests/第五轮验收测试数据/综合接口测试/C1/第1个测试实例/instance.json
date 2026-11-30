@@ -1,0 +1,213 @@
+{
+  "id": "C1-I01",
+  "iteration": 5,
+  "group": "综合接口测试",
+  "bucket": "C1",
+  "requirement": "C1-1～C1-9",
+  "title": "四种渠道分别付款",
+  "method": "等价类划分；库存一致性",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "BANK_CARD"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/products?size=1",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/items/0/stock": 4,
+        "/items/0/id": "${product}"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据09.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "CREDIT_CARD"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据10.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据11.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/products?size=1",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/items/0/stock": 3,
+        "/items/0/id": "${product}"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据13.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "ALIPAY"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据14.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据15.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/products?size=1",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/items/0/stock": 2,
+        "/items/0/id": "${product}"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据17.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "WECHAT"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据18.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据19.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/products?size=1",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/items/0/stock": 1,
+        "/items/0/id": "${product}"
+      }
+    }
+  ]
+}

@@ -12,6 +12,9 @@ const router = createRouter({
     { path: '/customer/cart', name: 'customer-cart', component: () => import('../views/ShoppingListView.vue'), meta: { customerOnly: true } },
     { path: '/customer/favorites', name: 'customer-favorites', component: () => import('../views/ShoppingListView.vue'), meta: { customerOnly: true } },
     { path: '/customer/shop-orders', name: 'customer-orders', component: () => import('../views/ShopOrdersView.vue'), meta: { customerOnly: true } },
+    { path: '/customer/addresses', name: 'customer-addresses', component: () => import('../views/ShippingAddressesView.vue'), meta: { customerOnly: true } },
+    { path: '/customer/shop-orders/:id/pay', name: 'customer-payment', component: () => import('../views/CashierView.vue'), meta: { customerOnly: true } },
+    { path: '/customer/shop-orders/:id/after-sales', name: 'customer-after-sales', component: () => import('../views/AfterSalesView.vue'), meta: { customerOnly: true } },
     { path: '/seller/login', name: 'seller-login', component: () => import('../views/SellerLoginView.vue'), meta: { sellerArea: true } },
     {
       path: '/seller',
@@ -20,6 +23,7 @@ const router = createRouter({
       children: [
         { path: 'dashboard', name: 'seller-dashboard', component: () => import('../views/SellerDashboardView.vue') },
         { path: 'shop-orders', name: 'seller-orders', component: () => import('../views/ShopOrdersView.vue'), props: { seller: true } },
+        { path: 'after-sales', name: 'seller-after-sales', component: () => import('../views/AfterSalesView.vue'), props: { seller: true } },
       ],
     },
   ],

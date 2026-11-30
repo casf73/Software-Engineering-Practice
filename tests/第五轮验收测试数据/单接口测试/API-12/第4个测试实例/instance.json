@@ -1,0 +1,24 @@
+{
+  "id": "API-12-S04",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-12",
+  "requirement": "C3",
+  "title": "卖家售后列表：分页大小21超限",
+  "method": "边界值分析",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/after-sales?size=21",
+      "status": 400,
+      "session": "seller"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "C2-I07",
+  "iteration": 5,
+  "group": "综合接口测试",
+  "bucket": "C2",
+  "requirement": "C2-1～C2-6",
+  "title": "未备货、空运单及跳过物流的发货均被拒绝",
+  "method": "状态转换；等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "ALIPAY"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${order}/shipment",
+      "status": 409,
+      "session": "seller",
+      "bodyFile": "请求数据08.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${order}/status",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "CONFIRMED"
+      },
+      "bodyFile": "请求数据09.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${order}/status",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "PREPARED"
+      },
+      "bodyFile": "请求数据10.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${order}/shipment",
+      "status": 400,
+      "session": "seller",
+      "bodyFile": "请求数据11.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${order}/status",
+      "status": 409,
+      "session": "seller",
+      "bodyFile": "请求数据12.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders/${order}",
+      "status": 200,
+      "session": "buyer",
+      "absent": [
+        "/shipment"
+      ]
+    }
+  ]
+}

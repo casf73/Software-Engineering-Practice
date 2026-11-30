@@ -1,0 +1,11 @@
+{
+  "design": {
+    "template": "classic",
+    "motif": "heart",
+    "color": "ink",
+    "text": "挑战C"
+  },
+  "addressId": "${address}",
+  "channel": "WECHAT",
+  "requestId": "custom-test-501"
+}

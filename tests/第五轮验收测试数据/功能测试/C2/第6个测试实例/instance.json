@@ -1,0 +1,15 @@
+{
+  "id": "C2-F06",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C2",
+  "requirement": "C2",
+  "title": "地址内容变更不覆盖订单",
+  "method": "快照测试",
+  "steps": [
+    {
+      "action": "用 B 下单后，将地址簿里的 B 改名和改地址。",
+      "expected": "已创建订单仍显示原收货人及详细地址。"
+    }
+  ]
+}

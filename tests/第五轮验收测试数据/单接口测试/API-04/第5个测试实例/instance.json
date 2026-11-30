@@ -1,0 +1,17 @@
+{
+  "id": "API-04-S05",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-04",
+  "requirement": "C2",
+  "title": "地址新增：匿名拒绝",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 401,
+      "bodyFile": "请求数据01.json"
+    }
+  ]
+}

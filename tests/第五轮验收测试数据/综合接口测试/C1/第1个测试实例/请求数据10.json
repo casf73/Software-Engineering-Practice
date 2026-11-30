@@ -1,0 +1,8 @@
+{
+  "productIds": [
+    "${product}"
+  ],
+  "addressId": "${address}",
+  "channel": "CREDIT_CARD",
+  "requestId": "challenge-002"
+}
