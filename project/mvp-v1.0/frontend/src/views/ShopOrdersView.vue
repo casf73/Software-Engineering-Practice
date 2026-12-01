@@ -5,7 +5,10 @@
       <template #actions>
         <el-button :disabled="loading || busyId !== 0" @click="reload">刷新</el-button>
         <RouterLink v-if="seller" :to="{ name: 'seller-after-sales' }">售后管理</RouterLink>
-        <RouterLink v-else :to="{ name: 'customer-addresses' }">收货地址</RouterLink>
+        <template v-else>
+          <RouterLink :to="{ name: 'customer-addresses' }">收货地址</RouterLink>
+          <RouterLink :to="{ name: 'customer-cart' }">返回购物车</RouterLink>
+        </template>
       </template>
     </PageHeader>
 
@@ -42,12 +45,13 @@
             模拟退款 ¥{{ formatPrice(order.payment.refundedAmount) }} · 原路退回
           </span>
           <RouterLink v-if="!seller && order.status === 'PENDING_PAYMENT'" :to="{ name: 'customer-payment', params: { id: order.id } }">去支付</RouterLink>
-          <RouterLink v-if="!seller && order.payment.paidAt" :to="{ name: 'customer-after-sales', params: { id: order.id } }">申请／查看售后</RouterLink>
+          <RouterLink v-if="!seller && order.payment.paidAt" :to="{ name: 'customer-after-sales', params: { id: order.id } }">{{ order.status === 'CANCELLED' ? '查看售后' : '申请／查看售后' }}</RouterLink>
         </div>
         <p v-if="order.delivery" class="order-extra">收货地址：{{ addressText(order.delivery) }}</p>
         <div v-if="order.shipment" class="order-extra">
           <span>{{ carriers[order.shipment.carrier].name }} · 运单号 {{ order.shipment.trackingNumber }}</span>
           <span>商家已发货：{{ formatDateTime(order.shipment.shippedAt) }}</span>
+          <el-button v-if="!seller" size="small" @click="copyTrackingNumber(order.shipment.trackingNumber)">复制运单号</el-button>
           <a :href="carriers[order.shipment.carrier].url" target="_blank" rel="noopener noreferrer">到快递官网查询轨迹</a>
         </div>
         <ul class="order-lines">
@@ -70,7 +74,16 @@
       <el-button :disabled="loading || busyId !== 0" @click="loadMore">加载更多</el-button>
     </div>
     <AppDialog v-model="shippingOpen" title="订单发货" width="min(520px, 92vw)">
-      <p v-if="shippingOrder?.delivery">{{ addressText(shippingOrder.delivery) }}</p>
+      <div v-if="shippingOrder">
+        <p><strong>订单 #{{ shippingOrder.id }}</strong> · 客户：{{ shippingOrder.customer }}</p>
+        <p v-if="shippingOrder.payment">支付方式：{{ channels[shippingOrder.payment.channel] }} · ¥{{ formatPrice(shippingOrder.total) }}</p>
+        <p v-if="shippingOrder.delivery">收货地址：{{ addressText(shippingOrder.delivery) }}</p>
+        <ul class="order-lines" aria-label="待发货商品">
+          <li v-for="(line, index) in shippingOrder.items" :key="index">
+            {{ line.name }} × {{ line.quantity }} · ¥{{ formatPrice(line.unitPrice) }} / 件
+          </li>
+        </ul>
+      </div>
       <el-form label-position="top" @submit.prevent="confirmShipment">
         <el-form-item label="物流服务商">
           <select v-model="shipForm.carrier" class="native-select" aria-label="物流服务商">
@@ -112,7 +125,7 @@ const shippingOrder = ref(null)
 const shipForm = reactive({ carrier: 'SF', trackingNumber: '' })
 
 const statusLabels = {
-  PLACED: '客户下单', PENDING_PAYMENT: '待支付', PAID: '已支付', CONFIRMED: '已确认', PREPARED: '备货中',
+  PLACED: '客户下单', PENDING_PAYMENT: '待支付', PAID: '已支付', CONFIRMED: '已确认', PREPARED: '备货完成',
   SHIPPING: '已发货', COMPLETED: '已完成', CANCELLED: '已取消',
 }
 const statusTags = {
@@ -210,6 +223,15 @@ async function cancel(order) {
   }
   const cancelOrder = props.seller ? commerceApi.cancelSellerOrder : commerceApi.cancelOrder
   return updateOrder(order, () => cancelOrder(order.id), '订单已取消')
+}
+
+async function copyTrackingNumber(number) {
+  try {
+    await navigator.clipboard.writeText(number)
+    ElMessage.success('运单号已复制')
+  } catch {
+    ElMessage.warning('无法自动复制，请手动复制运单号')
+  }
 }
 
 onMounted(reload)

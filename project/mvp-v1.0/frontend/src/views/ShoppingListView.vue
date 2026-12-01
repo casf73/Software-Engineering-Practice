@@ -1,6 +1,13 @@
 <template>
   <main class="content-width">
-    <PageHeader :title="cart ? '购物车' : '收藏夹'" />
+    <PageHeader :title="cart ? '购物车' : '收藏夹'">
+      <template #actions>
+        <RouterLink :to="{ name: cart ? 'customer-favorites' : 'customer-cart' }">
+          {{ cart ? '去收藏夹' : '去购物车' }}
+        </RouterLink>
+        <RouterLink :to="{ name: 'storefront' }">继续购物</RouterLink>
+      </template>
+    </PageHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <p v-if="loading">正在加载…</p>
     <p v-else-if="!rows.length && !error">列表为空。<RouterLink to="/">浏览商品</RouterLink></p>

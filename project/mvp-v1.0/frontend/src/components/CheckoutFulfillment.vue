@@ -10,6 +10,7 @@
         </option>
       </select>
     </label>
+    <small v-if="addresses.length">改选地址只用于本笔订单，账号默认地址保持原值。</small>
     <el-button v-if="!loading && !adding" :disabled="disabled" @click="startAdding">{{ addresses.length ? '新增其他地址' : '新增收货地址' }}</el-button>
     <div v-if="adding" class="inline-address">
       <AddressForm @saved="addressSaved" />

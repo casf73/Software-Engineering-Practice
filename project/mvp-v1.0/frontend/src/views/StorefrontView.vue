@@ -1,115 +1,135 @@
 <template>
   <div class="content-width">
-    <PageHeader
-      title="商品"
-      description="浏览、搜索商品，提交购买意向，或选择可定制商品设计专属礼品。"
-    >
-      <template #actions><el-button @click="openQueryDialog()">口令码查询</el-button></template>
-    </PageHeader>
+    <template v-if="!showDetail">
+      <PageHeader
+        title="商品"
+        description="浏览、搜索商品，提交购买意向，或选择可定制商品设计专属礼品。"
+      >
+        <template #actions><el-button @click="openQueryDialog()">口令码查询</el-button></template>
+      </PageHeader>
 
-    <div class="customization-entry">
-      <div><strong>在线定制专区</strong><p>标有「可定制」的商品支持选择模板、文字和图案，实时预览。</p></div>
-      <RouterLink to="/customization">查看可定制商品</RouterLink>
-    </div>
-    <form class="catalog-filters" @submit.prevent="submitSearch()">
-      <div class="search-field" @focusin="openSearchHints" @focusout="closeSearchHintsOnExit"
-        @keydown.esc.prevent="searchHintsOpen = false">
-        <el-input v-model="search" placeholder="搜索商品名称或描述" maxlength="100" clearable
-          autocomplete="off" aria-label="搜索商品" @click="openSearchHints"
-          :aria-controls="searchHintsOpen ? 'product-search-hints' : undefined" />
-        <div v-if="searchHintsOpen" id="product-search-hints" class="search-hints" role="region" aria-label="商品搜索建议">
-          <section aria-labelledby="search-history-title">
-            <div class="search-hints-heading">
-              <strong id="search-history-title">历史搜索</strong>
-              <button v-if="searchHistory.length" class="search-clear" type="button"
-                @mousedown.prevent @click="clearSearchHistory">清空</button>
-            </div>
-            <p v-if="!searchHistory.length" class="search-hints-empty">暂无搜索记录</p>
-            <ul v-else>
-              <li v-for="keyword in searchHistory" :key="keyword">
-                <button type="button" @click="submitSearch(keyword)">{{ keyword }}</button>
-              </li>
-            </ul>
-          </section>
-          <section aria-labelledby="hot-search-title">
-            <strong id="hot-search-title">搜索热点</strong>
-            <p v-if="!hotKeywords.length" class="search-hints-empty">{{ hotSearchLoading ? '正在加载…' : '暂时无法加载热点' }}</p>
-            <ol v-else>
-              <li v-for="(keyword, index) in hotKeywords" :key="keyword">
-                <button type="button" @click="submitSearch(keyword)">
-                  <span class="search-rank">{{ index + 1 }}</span>{{ keyword }}
-                </button>
-              </li>
-            </ol>
-          </section>
-        </div>
-      </div>
-      <select v-model="categoryId" class="native-select" aria-label="商品分类" @change="page = 0; loadProduct()"><option value="">全部分类</option><option v-for="c in categoryOptions" :key="c.id" :value="c.id">{{ c.label }}</option></select>
-      <el-button native-type="submit" type="primary">搜索</el-button><el-button @click="resetSearch">重置</el-button>
-    </form>
-    <div v-if="customizableOnly" class="custom-banner">
-          <div>
-            <strong>在线定制专区</strong>
-            <p>以下商品支持自选模板、定制文字与图案。选中商品后，在详情下方确认定制方案，即可生成一件定制订单。</p>
+      <form class="catalog-filters" @submit.prevent="submitSearch()">
+        <div class="search-field" @focusin="openSearchHints" @focusout="closeSearchHintsOnExit"
+          @keydown.esc.prevent="searchHintsOpen = false">
+          <el-input v-model="search" placeholder="搜索商品名称或描述" maxlength="100" clearable
+            autocomplete="off" aria-label="搜索商品" @click="openSearchHints"
+            :aria-controls="searchHintsOpen ? 'product-search-hints' : undefined" />
+          <div v-if="searchHintsOpen" id="product-search-hints" class="search-hints" role="region" aria-label="商品搜索建议">
+            <section aria-labelledby="search-history-title">
+              <div class="search-hints-heading">
+                <strong id="search-history-title">历史搜索</strong>
+                <button v-if="searchHistory.length" class="search-clear" type="button"
+                  @mousedown.prevent @click="clearSearchHistory">清空</button>
+              </div>
+              <p v-if="!searchHistory.length" class="search-hints-empty">暂无搜索记录</p>
+              <ul v-else>
+                <li v-for="keyword in searchHistory" :key="keyword">
+                  <button type="button" @click="submitSearch(keyword)">{{ keyword }}</button>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="hot-search-title">
+              <strong id="hot-search-title">搜索热点</strong>
+              <p v-if="!hotKeywords.length" class="search-hints-empty">{{ hotSearchLoading ? '正在加载…' : '暂时无法加载热点' }}</p>
+              <ol v-else>
+                <li v-for="(keyword, index) in hotKeywords" :key="keyword">
+                  <button type="button" @click="submitSearch(keyword)">
+                    <span class="search-rank">{{ index + 1 }}</span>{{ keyword }}
+                  </button>
+                </li>
+              </ol>
+            </section>
           </div>
-          <el-button @click="clearCustomizableFilter">查看全部商品</el-button>
         </div>
-    <div v-if="items.length" class="catalog-grid">
-      <button v-for="item in items" :key="item.id" class="catalog-item" :class="{ selected: product?.id === item.id }" @click="selectProduct(item)">
-        <img v-if="item.images?.length" :src="item.images[0]" :alt="item.name"><span v-else class="catalog-no-image">暂无图片</span>
-        <strong>{{ item.name }} <el-tag v-if="item.customizable" size="small" effect="plain">可定制</el-tag></strong><span>¥{{ formatPrice(item.price) }} · 库存 {{ item.stock }}</span><small>{{ item.categoryName || '未分类' }} · {{ productLabel(item.status) }}</small>
-      </button>
-    </div>
-    <div class="pager"><el-button :disabled="page === 0 || loading" @click="page--; loadProduct()">上一页</el-button><span>共 {{ total }} 件 · 第 {{ page + 1 }} 页</span><el-button :disabled="(page + 1) * 12 >= total || loading" @click="page++; loadProduct()">下一页</el-button></div>
-    <div v-if="loading" class="loading-panel"><el-skeleton :rows="6" animated /></div>
-    <el-card v-else-if="!product" class="empty-product-panel" shadow="never">
-      <EmptyState :title="appliedSearch ? '没有找到匹配商品' : '暂无在售商品'"
-        :description="appliedSearch ? '试试其他关键词，或调整商品分类。' : '卖家上架商品后会显示在这里。'" />
-    </el-card>
-    <div v-else class="store-layout">
-      <AppCard class="product-card">
-        <ProductGallery :images="product.images" :alt="product.name">
-          <template #overlay>
-            <div class="image-topline">
-              <StatusBadge kind="product" :status="product.status" />
+        <select v-model="categoryId" class="native-select" aria-label="商品分类" @change="page = 0; loadProduct()"><option value="">全部分类</option><option v-for="c in categoryOptions" :key="c.id" :value="c.id">{{ c.label }}</option></select>
+        <el-button native-type="submit" type="primary">搜索</el-button><el-button @click="resetSearch">重置</el-button>
+      </form>
+      <div class="customization-entry">
+        <div><strong>在线定制专区</strong><p>选择标有「可定制」的商品，在详情页点击「开始定制」。</p></div>
+        <RouterLink to="/customization">查看可定制商品</RouterLink>
+      </div>
+      <AppCard>
+        <template #header><h2 class="catalog-title">商品列表</h2></template>
+        <el-skeleton v-if="loading" :rows="6" animated />
+        <EmptyState v-else-if="!items.length"
+          :title="appliedSearch ? '没有找到匹配商品' : '暂无在售商品'"
+          :description="appliedSearch ? '试试其他关键词，或调整商品分类。' : '卖家上架商品后会显示在这里。'" />
+        <template v-else>
+          <div class="catalog-grid">
+            <RouterLink v-for="item in items" :key="item.id" class="catalog-item"
+              :to="{ name: 'storefront', query: { product: item.id } }">
+              <img v-if="item.images?.length" :src="item.images[0]" :alt="item.name">
+              <span v-else class="catalog-no-image">暂无图片</span>
+              <strong>{{ item.name }} <el-tag v-if="item.customizable" size="small" effect="plain">可定制</el-tag></strong>
+              <span>¥{{ formatPrice(item.price) }} · 库存 {{ item.stock }}</span>
+              <small>{{ item.categoryName || '未分类' }} · {{ productLabel(item.status) }}</small>
+            </RouterLink>
+          </div>
+          <div v-if="total > 12" class="pager">
+            <el-button :disabled="page === 0" @click="page--; loadProduct()">上一页</el-button>
+            <span>共 {{ total }} 件 · 第 {{ page + 1 }} 页</span>
+            <el-button :disabled="(page + 1) * 12 >= total" @click="page++; loadProduct()">下一页</el-button>
+          </div>
+        </template>
+      </AppCard>
+    </template>
+
+    <template v-else>
+      <nav class="store-breadcrumb" aria-label="当前位置">
+        <RouterLink :to="{ name: 'storefront' }">商品列表</RouterLink>
+        <span v-if="product"> / {{ product.name }}</span>
+      </nav>
+      <div v-if="detailLoading" class="loading-panel"><el-skeleton :rows="6" animated /></div>
+      <el-alert v-else-if="detailError" :title="detailError" type="error" :closable="false" show-icon />
+      <div v-else-if="product" class="store-layout">
+        <AppCard class="product-card">
+          <ProductGallery :images="product.images" :alt="product.name">
+            <template #overlay>
+              <div class="image-topline">
+                <StatusBadge kind="product" :status="product.status" />
+              </div>
+            </template>
+          </ProductGallery>
+          <div class="product-copy">
+            <div class="product-title-row">
+              <h2>{{ product.name }}</h2>
+              <div class="product-price"><small>¥</small>{{ formatPrice(product.price) }}</div>
+            </div>
+            <p>
+              库存 {{ product.stock }} · {{ product.categoryName || '未分类' }}
+              <el-tag v-if="product.customizable" size="small" effect="plain">可定制</el-tag>
+            </p>
+            <div class="rich-description" v-html="safeDescription(product.description)" />
+            <ProductCommerce :key="product.id" :product="product" />
+          </div>
+        </AppCard>
+
+        <AppCard class="intent-card">
+          <template #header>
+            <div class="card-heading-copy">
+              <h2>{{ product.status === 'ON_SALE' ? '提交购买意向' : productLabel(product.status) }}</h2>
             </div>
           </template>
-        </ProductGallery>
-        <div class="product-copy">
-          <div class="product-title-row">
-            <h2>{{ product.name }}</h2>
-            <div class="product-price"><small>¥</small>{{ formatPrice(product.price) }}</div>
-          </div>
-          <p>库存 {{ product.stock }} · {{ product.categoryName || '未分类' }}</p><div class="rich-description" v-html="safeDescription(product.description)" />
-        </div>
-        <ProductCommerce :key="product.id" :product="product" />
-      </AppCard>
+          <el-alert v-if="product.status !== 'ON_SALE'" :title="product.status === 'MANUALLY_FROZEN' ? '商品已手动冻结' : '商品交易中'" description="暂不接收新的购买意向。仍在排队的买家可以查询、修改联系信息或撤销意向。" type="info" :closable="false" show-icon />
+          <template v-else-if="!customerSession.customer">
+            <el-alert title="请先登录客户账号" description="商品可以免登录浏览，提交购买意向需要先登录或注册客户账号。" type="info" :closable="false" show-icon />
+            <el-button type="primary" size="large" class="full-button" @click="goToCustomerLogin">登录 / 注册后提交</el-button>
+          </template>
+          <template v-else>
+            <p class="form-intro">确认联系信息和交易地点，提交后保存到我的购买记录。</p>
+            <el-form ref="intentFormRef" :model="intentForm" :rules="intentRules" label-position="top" @submit.prevent="submitIntent">
+              <el-form-item label="姓名" prop="name"><el-input v-model="intentForm.name" placeholder="请输入姓名" size="large" autocomplete="name" /></el-form-item>
+              <el-form-item label="联系电话" prop="phone"><el-input v-model="intentForm.phone" placeholder="请输入联系电话" size="large" autocomplete="tel" /></el-form-item>
+              <el-form-item label="交易地点" prop="meetingLocation"><el-input v-model="intentForm.meetingLocation" maxlength="200" placeholder="本次交易地点，默认使用注册时填写的地点" /></el-form-item>
+              <el-button type="primary" size="large" class="full-button" :loading="submitting" @click="submitIntent">提交购买意向</el-button>
+            </el-form>
+            <p class="privacy-note">已登录：{{ customerSession.customer.username }}。可在 <RouterLink to="/customer/account">我的购买</RouterLink> 查看记录。</p>
+          </template>
+        </AppCard>
+      </div>
 
-      <AppCard class="intent-card">
-        <template #header>
-          <div class="card-heading-copy">
-            <h2>{{ product.status === 'ON_SALE' ? '提交购买意向' : productLabel(product.status) }}</h2>
-          </div>
-        </template>
-        <el-alert v-if="product.status !== 'ON_SALE'" :title="product.status === 'MANUALLY_FROZEN' ? '商品已手动冻结' : '商品交易中'" description="暂不接收新的购买意向。仍在排队的买家可以查询、修改联系信息或撤销意向。" type="info" :closable="false" show-icon />
-        <template v-else-if="!customerSession.customer">
-          <el-alert title="请先登录客户账号" description="商品可以免登录浏览，提交购买意向需要先登录或注册客户账号。" type="info" :closable="false" show-icon />
-          <el-button type="primary" size="large" class="full-button" @click="goToCustomerLogin">登录 / 注册后提交</el-button>
-        </template>
-        <template v-else>
-          <p class="form-intro">确认联系信息和交易地点，提交后保存到我的购买记录。</p>
-          <el-form ref="intentFormRef" :model="intentForm" :rules="intentRules" label-position="top" @submit.prevent="submitIntent">
-            <el-form-item label="姓名" prop="name"><el-input v-model="intentForm.name" placeholder="请输入姓名" size="large" autocomplete="name" /></el-form-item>
-            <el-form-item label="联系电话" prop="phone"><el-input v-model="intentForm.phone" placeholder="请输入联系电话" size="large" autocomplete="tel" /></el-form-item>
-            <el-form-item label="交易地点" prop="meetingLocation"><el-input v-model="intentForm.meetingLocation" maxlength="200" placeholder="本次交易地点，默认使用注册时填写的地点" /></el-form-item>
-            <el-button type="primary" size="large" class="full-button" :loading="submitting" @click="submitIntent">提交购买意向</el-button>
-          </el-form>
-          <p class="privacy-note">已登录：{{ customerSession.customer.username }}。可在 <RouterLink to="/customer/account">我的购买</RouterLink> 查看记录。</p>
-        </template>
-      </AppCard>
-    </div>
-
-    <el-alert class="store-guidance" title="排队说明" description="商品可免登录浏览；买家登录客户账号后提交意向，系统按有效提交时间排序；卖家开启交易并登记结果。" type="info" :closable="false" show-icon />
+      <el-alert v-if="product" class="store-guidance" title="排队说明" description="商品可免登录浏览；买家登录客户账号后提交意向，系统按有效提交时间排序；卖家开启交易并登记结果。" type="info" :closable="false" show-icon />
+    </template>
   </div>
 
   <AppDialog v-model="queryDialogVisible" title="口令码查询" width="520px">
@@ -177,21 +197,37 @@ import { intentLabel, productLabel } from '../utils/status'
 
 const route = useRoute()
 
-async function loadLinkedProduct(id) {
-  if (typeof id !== 'string' || !/^\d+$/.test(id)) return
-  try {
-    const { data } = await catalogApi.product(id)
-    if (route.query.product === id) product.value = data
-  } catch (error) {
-    if (route.query.product === id) ElMessage.error(apiErrorMessage(error, '商品暂不可查看'))
-  }
-}
-watch(() => route.query.product, loadLinkedProduct)
 const router = useRouter()
 function goToCustomerLogin() {
   return router.push({ name: 'customer-login', query: { redirect: route.fullPath } })
 }
 const product = ref(null)
+const showDetail = computed(() => route.query.product !== undefined)
+const detailLoading = ref(false)
+const detailError = ref('')
+
+watch(() => route.query.product, async (id, _previousId, onCleanup) => {
+  product.value = null
+  detailError.value = ''
+  detailLoading.value = false
+  if (id === undefined) return
+  if (typeof id !== 'string' || !/^[1-9]\d*$/.test(id)) {
+    detailError.value = '商品编号无效'
+    return
+  }
+
+  let current = true
+  onCleanup(() => { current = false })
+  detailLoading.value = true
+  try {
+    const { data } = await catalogApi.product(id)
+    if (current) product.value = data
+  } catch (error) {
+    if (current) detailError.value = apiErrorMessage(error, '商品暂不可查看')
+  } finally {
+    if (current) detailLoading.value = false
+  }
+}, { immediate: true })
 const items = ref([]), total = ref(0), page = ref(0), search = ref(''), categoryId = ref(''), categories = ref([])
 const appliedSearch = ref('')
 const searchHintsOpen = ref(false)
@@ -252,7 +288,6 @@ function resetSearch() {
 }
 
 const categoryOptions = computed(() => categories.value.filter(c => !c.parentId).flatMap(c => [{ ...c, label: c.name }, ...categories.value.filter(x => x.parentId === c.id).map(x => ({ ...x, label: c.name + ' / ' + x.name }))]))
-function selectProduct(item) { product.value = item }
 const loading = ref(true)
 const submitting = ref(false)
 const querying = ref(false)
@@ -291,11 +326,9 @@ async function loadProduct(recordSearch = false) {
       : catalogApi.products({ q: appliedSearch.value, categoryId: category, page: page.value, size: 12 }))
     if (version !== catalogVersion) return
     items.value = data.items; total.value = data.total
-    product.value = data.items.find(x => x.id === product.value?.id) || data.items[0] || null
   } catch (error) {
     if (version !== catalogVersion) return
-    if (error.response?.status === 404 || error.response?.status === 204) product.value = null
-    else ElMessage.error(apiErrorMessage(error, '暂时无法加载商品'))
+    ElMessage.error(apiErrorMessage(error, '暂时无法加载商品'))
   } finally { if (version === catalogVersion) loading.value = false }
 }
 
@@ -396,13 +429,22 @@ async function copyPasscode() {
 onMounted(async () => {
   await loadCustomerSession(true).catch(() => {})
   if (typeof route.query.passcode === 'string') openQueryDialog(route.query.passcode)
-  await loadProduct()
-  await loadLinkedProduct(route.query.product)
-  try { categories.value = (await catalogApi.categories()).data } catch (e) { ElMessage.error(apiErrorMessage(e, '分类加载失败')) }
 })
+
+async function loadCatalog() {
+  await loadProduct()
+  try { categories.value = (await catalogApi.categories()).data } catch (e) { ElMessage.error(apiErrorMessage(e, '分类加载失败')) }
+}
+
+watch(showDetail, isDetail => {
+  if (!isDetail && loading.value) loadCatalog()
+}, { immediate: true })
 </script>
 
 <style scoped>
+.catalog-title { margin: 0; font-size: 20px; }
+.catalog-item { text-decoration: none; color: inherit; }
+.store-breadcrumb { margin-bottom: 16px; color: var(--el-text-color-secondary); }
 .customization-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-block: 1px solid #e1e5ec; padding: 16px 0; margin-bottom: 20px; }
 .customization-entry p { margin: 5px 0 0; color: #64748b; font-size: 14px; }
 .search-field { flex: 1 1 260px; min-width: 0; position: relative; }

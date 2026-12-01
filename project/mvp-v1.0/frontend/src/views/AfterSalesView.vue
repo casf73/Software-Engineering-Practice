@@ -6,9 +6,10 @@
     </PageHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <p v-if="loading">正在加载…</p>
-    <template v-if="!seller && order?.payment?.paidAt && order.status !== 'CANCELLED'">
-      <el-button type="primary" @click="showForm = !showForm" :disabled="busy">{{ showForm ? '关闭申请表' : '申请售后' }}</el-button>
-      <el-form v-if="showForm" label-position="top" class="support-form" @submit.prevent="apply">
+    <template v-if="mayApply">
+      <p v-if="!hasEligibleItems">该订单没有可申请售后的商品件数，可查看已有售后记录。</p>
+      <el-button v-else type="primary" @click="showForm = !showForm" :disabled="busy || loading">{{ showForm ? '关闭申请表' : '申请售后' }}</el-button>
+      <el-form v-if="showForm && hasEligibleItems" label-position="top" class="support-form" @submit.prevent="apply">
         <el-form-item label="售后商品（每次一件）">
           <select class="native-select" v-model="form.lineIndex">
             <option v-for="(line, index) in order.items" :key="index" :value="index" :disabled="remaining(line, index) <= 0">{{ line.name }} · 可申请 {{ remaining(line, index) }} 件</option>
@@ -16,7 +17,7 @@
         </el-form-item>
         <el-form-item label="标题"><el-input v-model="form.title" maxlength="80" /></el-form-item>
         <el-form-item label="问题描述"><el-input v-model="form.description" type="textarea" maxlength="1000" show-word-limit /></el-form-item>
-        <el-form-item label="图片（最多 3 张，每张不超过 1 MB）">
+        <el-form-item label="图片（必传 1 至 3 张，每张不超过 1 MB）">
           <input ref="imageInput" type="file" multiple accept="image/png,image/jpeg,image/webp" @change="files = Array.from($event.target.files)" />
         </el-form-item>
         <el-button type="primary" native-type="submit" :loading="busy">提交申请</el-button>
@@ -45,7 +46,7 @@
   </section>
 </template>
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '../components/common/PageHeader.vue'
@@ -70,6 +71,8 @@ const files = ref([])
 const imageInput = ref(null)
 let version = 0
 const remaining = (line, index) => line.quantity - rows.value.filter(item => item.lineIndex === index && item.status !== 'CANCELLED').length
+const mayApply = computed(() => !props.seller && order.value?.payment?.paidAt && order.value.status !== 'CANCELLED')
+const hasEligibleItems = computed(() => order.value?.items.some((line, index) => remaining(line, index) > 0))
 function report(e) {
   if (props.seller && e.response?.status === 401 && route.name === 'seller-after-sales') {
     router.replace({ name: 'seller-login', query: { redirect: route.fullPath } })

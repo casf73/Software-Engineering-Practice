@@ -4,11 +4,11 @@
       <el-button :disabled="busy || product.status !== 'ON_SALE' || product.stock < 1" @click="addToCart">加入购物车</el-button>
       <el-button :disabled="busy" @click="favorite">收藏商品</el-button>
       <el-button v-if="settings?.artisanName" @click="artisanOpen = true">匠人主页</el-button>
+      <el-button v-if="settings?.customizable" type="primary"
+        :disabled="product.status !== 'ON_SALE' || product.stock < 1"
+        @click="router.push({ name: 'customization', query: { product: product.id } })">开始定制</el-button>
     </div>
-
-    <el-button v-if="!studio && settings?.customizable" type="primary"
-      :disabled="product.status !== 'ON_SALE' || product.stock < 1"
-      @click="router.push({ name: 'customization', query: { product: product.id } })">开始定制</el-button>
+    <el-alert v-if="!studio && settingsError && product.customizable" :title="settingsError" type="error" :closable="false" />
     <p v-if="studio && settingsLoading">正在加载定制设置…</p>
     <el-alert v-else-if="studio && settingsError" :title="settingsError" type="error" :closable="false" />
     <el-alert v-else-if="studio && settings && !settings.customizable" title="该商品已关闭在线定制，请返回选择其他商品。" type="info" :closable="false" />
@@ -47,7 +47,16 @@
 
     <AppDialog v-model="confirmOpen" title="确认定制订单">
       <p>{{ product.name }} · 1 件 · ¥{{ formatPrice(product.price) }}</p>
-      <GiftPreview v-if="confirmed" :design="confirmed" />
+      <template v-if="confirmed">
+        <GiftPreview :design="confirmed" />
+        <dl class="design-summary">
+          <div><dt>模板</dt><dd>{{ templateLabels[confirmed.template] }}</dd></div>
+          <div><dt>图案</dt><dd>{{ options.motifs.find(item => item.value === confirmed.motif)?.label }}</dd></div>
+          <div><dt>配色</dt><dd>{{ options.colors.find(item => item.value === confirmed.color)?.label }}</dd></div>
+          <div v-if="settings?.artisanName"><dt>匠人</dt><dd>{{ settings.artisanName }}</dd></div>
+        </dl>
+        <p>生成订单后，定制方案随订单保存，无法修改。</p>
+      </template>
       <CheckoutFulfillment v-if="confirmOpen" v-model="fulfillment" :disabled="busy" />
       <template #footer>
         <el-button :disabled="busy" @click="confirmOpen = false">返回修改</el-button>
@@ -190,6 +199,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.design-summary { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; }
+.design-summary > div { display: flex; gap: 6px; }
+.design-summary dt { color: var(--el-text-color-secondary); }
+.design-summary dd { margin: 0; font-weight: 600; }
 .product-commerce, .custom-workbench { display: grid; gap: 14px; margin-top: 20px; }
 .commerce-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .commerce-actions :deep(.el-button) { margin-left: 0; }

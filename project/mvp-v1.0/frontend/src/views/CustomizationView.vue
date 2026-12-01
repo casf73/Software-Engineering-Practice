@@ -1,6 +1,6 @@
 <template>
   <main class="content-width customization-page">
-    <PageHeader title="在线定制" description="选择商品，设计专属文字与图案，确认后生成定制订单。">
+    <PageHeader title="在线定制" description="选择模板、文字和图案，预览后确认定制方案。">
       <template #actions>
         <RouterLink v-if="product" :to="{ name: 'storefront', query: { product: product.id } }">返回商品详情</RouterLink>
         <RouterLink v-else to="/">返回商品首页</RouterLink>
@@ -17,13 +17,13 @@
       <ProductCommerce :key="product.id" :product="product" studio />
     </template>
     <template v-else>
-      <p class="catalog-hint">选择一件可定制商品，进入工作台。</p>
+      <p class="catalog-hint">选择一件商品，在详情页开始定制。</p>
       <el-empty v-if="!items.length" description="暂无可定制商品" />
       <div class="custom-catalog">
         <el-card v-for="item in items" :key="item.id" shadow="never">
           <h2>{{ item.name }}</h2>
           <p>¥{{ formatPrice(item.price) }} · 库存 {{ item.stock }} · {{ productLabel(item.status) }}</p>
-          <el-button type="primary" @click="select(item.id)">开始定制</el-button>
+          <RouterLink :to="{ name: 'storefront', query: { product: item.id } }">查看商品详情</RouterLink>
         </el-card>
       </div>
       <div v-if="total > size" class="custom-pager">
@@ -37,7 +37,7 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { catalogApi } from '../api/catalogApi'
 import { apiErrorMessage } from '../api/http'
 import { formatPrice } from '../utils/format'
@@ -46,7 +46,6 @@ import PageHeader from '../components/common/PageHeader.vue'
 import ProductCommerce from '../components/ProductCommerce.vue'
 
 const route = useRoute()
-const router = useRouter()
 const product = ref(null)
 const items = ref([])
 const total = ref(0)
@@ -82,9 +81,6 @@ async function load() {
   } finally {
     if (version === loadVersion) loading.value = false
   }
-}
-function select(id) {
-  router.push({ name: 'customization', query: { product: id } })
 }
 function changePage(delta) {
   page.value += delta
