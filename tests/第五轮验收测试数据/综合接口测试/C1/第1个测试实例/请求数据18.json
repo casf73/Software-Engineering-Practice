@@ -1,0 +1,8 @@
+{
+  "productIds": [
+    "${product}"
+  ],
+  "addressId": "${address}",
+  "channel": "WECHAT",
+  "requestId": "challenge-004"
+}

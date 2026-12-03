@@ -1,0 +1,84 @@
+{
+  "id": "API-10-S02",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-10",
+  "requirement": "C3",
+  "title": "买家售后申请：图片为空",
+  "method": "边界值分析",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "ALIPAY"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/after-sales",
+      "status": 400,
+      "session": "buyer",
+      "bodyFile": "请求数据08.json"
+    }
+  ]
+}

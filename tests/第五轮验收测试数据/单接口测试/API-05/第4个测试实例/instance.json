@@ -1,0 +1,25 @@
+{
+  "id": "API-05-S04",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-05",
+  "requirement": "C2",
+  "title": "地址修改：编号不存在",
+  "method": "等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/addresses/99999999",
+      "status": 404,
+      "session": "buyer",
+      "bodyFile": "请求数据02.json"
+    }
+  ]
+}

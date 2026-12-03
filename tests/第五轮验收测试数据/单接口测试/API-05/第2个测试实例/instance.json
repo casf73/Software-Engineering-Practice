@@ -1,0 +1,48 @@
+{
+  "id": "API-05-S02",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-05",
+  "requirement": "C2",
+  "title": "地址修改：改为默认",
+  "method": "状态转换",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "second": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/addresses/${second}",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/primary": true
+      },
+      "bodyFile": "请求数据04.json"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "API-16-S04",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-16",
+  "requirement": "C1",
+  "title": "卖家取消订单：匿名拒绝",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/shop-orders/1/cancel",
+      "status": 401
+    }
+  ]
+}

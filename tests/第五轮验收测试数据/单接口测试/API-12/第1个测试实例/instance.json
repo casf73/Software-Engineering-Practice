@@ -1,0 +1,27 @@
+{
+  "id": "API-12-S01",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-12",
+  "requirement": "C3",
+  "title": "卖家售后列表：列表为空",
+  "method": "边界值分析",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/after-sales",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/total": 0
+      }
+    }
+  ]
+}

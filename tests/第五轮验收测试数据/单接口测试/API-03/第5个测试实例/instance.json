@@ -1,0 +1,39 @@
+{
+  "id": "API-03-S05",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-03",
+  "requirement": "C2",
+  "title": "地址查询：内容回显",
+  "method": "等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/addresses",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/0/recipient": "客户甲",
+        "/0/region": "浙江省杭州市",
+        "/0/detail": "学府路 10 号"
+      }
+    }
+  ]
+}

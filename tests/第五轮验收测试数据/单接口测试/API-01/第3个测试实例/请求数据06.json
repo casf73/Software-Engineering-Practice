@@ -1,0 +1,11 @@
+{
+  "productIds": [
+    "${product}"
+  ],
+  "addressId": "${address}",
+  "channel": [
+    "WECHAT",
+    "ALIPAY"
+  ],
+  "requestId": "challenge-501"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "C2-I05",
+  "iteration": 5,
+  "group": "综合接口测试",
+  "bucket": "C2",
+  "requirement": "C2-1～C2-6",
+  "title": "他人地址不可用于下单或被修改",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "other",
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "other",
+      "capture": {
+        "otherAddress": "/id"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 404,
+      "session": "buyer",
+      "bodyFile": "请求数据08.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/addresses/${otherAddress}",
+      "status": 404,
+      "session": "buyer",
+      "bodyFile": "请求数据09.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/addresses",
+      "status": 200,
+      "session": "other",
+      "assertions": {
+        "/0/id": "${otherAddress}"
+      }
+    }
+  ]
+}

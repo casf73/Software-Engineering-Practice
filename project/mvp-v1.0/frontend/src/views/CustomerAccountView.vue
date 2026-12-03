@@ -1,7 +1,7 @@
 <template>
   <div class="content-width customer-account-page">
     <PageHeader title="我的购买" description="查看当前排队意向以及已完成、撤销或结束的购买记录。">
-      <template #actions><el-button :loading="loading" @click="load">刷新</el-button><el-button @click="router.push('/')">继续浏览</el-button><el-button :loading="loggingOut" @click="logout">退出客户账号</el-button></template>
+      <template #actions><el-button @click="router.push({ name: 'customer-addresses' })">收货地址</el-button><el-button :loading="loading" @click="load">刷新</el-button><el-button @click="router.push('/')">继续浏览</el-button><el-button :loading="loggingOut" @click="logout">退出客户账号</el-button></template>
     </PageHeader>
     <AppCard v-if="customerSession.customer">
       <dl class="customer-profile-list">

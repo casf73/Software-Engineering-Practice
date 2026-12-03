@@ -1,0 +1,42 @@
+{
+  "id": "API-05-S03",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-05",
+  "requirement": "C2",
+  "title": "地址修改：他人地址",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "other",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "other",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/addresses/${address}",
+      "status": 404,
+      "session": "buyer",
+      "bodyFile": "请求数据04.json"
+    }
+  ]
+}

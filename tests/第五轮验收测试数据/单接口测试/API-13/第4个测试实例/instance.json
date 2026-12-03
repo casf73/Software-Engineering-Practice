@@ -1,0 +1,134 @@
+{
+  "id": "API-13-S04",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-13",
+  "requirement": "C3",
+  "title": "卖家售后处理：退货退款金额为订单单价",
+  "method": "等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "ALIPAY"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/payment",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PAID",
+        "/payment/lastResult": "SUCCESS"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${order}/after-sales",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "SUBMITTED",
+        "/lineIndex": 0
+      },
+      "capture": {
+        "case": "/id"
+      },
+      "bodyFile": "请求数据08.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/after-sales/${case}",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "NEGOTIATING"
+      },
+      "bodyFile": "请求数据09.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/after-sales/${case}",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "WAITING_RETURN"
+      },
+      "bodyFile": "请求数据10.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/after-sales/${case}",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "RECEIVED"
+      },
+      "bodyFile": "请求数据11.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/after-sales/${case}",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "COMPLETED",
+        "/resolution": "RETURN_REFUND",
+        "/refundAmount": 28.0,
+        "/refundChannel": "ALIPAY"
+      },
+      "bodyFile": "请求数据12.json"
+    }
+  ]
+}

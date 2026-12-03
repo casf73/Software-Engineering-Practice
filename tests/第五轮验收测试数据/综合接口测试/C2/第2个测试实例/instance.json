@@ -1,0 +1,56 @@
+{
+  "id": "C2-I02",
+  "iteration": 5,
+  "group": "综合接口测试",
+  "bucket": "C2",
+  "requirement": "C2-1～C2-6",
+  "title": "切换默认地址后两条记录只有一个默认",
+  "method": "数据一致性",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "second": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/addresses/${second}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/addresses",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/0/id": "${second}",
+        "/0/primary": true,
+        "/1/primary": false
+      }
+    }
+  ]
+}

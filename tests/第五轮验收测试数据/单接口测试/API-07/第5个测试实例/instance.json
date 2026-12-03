@@ -1,0 +1,24 @@
+{
+  "id": "API-07-S05",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-07",
+  "requirement": "C1、C2",
+  "title": "订单详情：不存在",
+  "method": "等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders/99999999",
+      "status": 404,
+      "session": "buyer"
+    }
+  ]
+}

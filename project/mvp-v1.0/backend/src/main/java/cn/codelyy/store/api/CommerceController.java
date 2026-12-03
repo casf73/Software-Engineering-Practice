@@ -65,6 +65,56 @@ public class CommerceController {
         return commerce.customCheckout(customer(request), id, body);
     }
 
+
+    @GetMapping("/customer/addresses")
+    public List<Address> addresses(HttpServletRequest request) { return commerce.addresses(customer(request)); }
+
+    @PostMapping("/customer/addresses")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Address addAddress(@Valid @RequestBody AddressInput body, HttpServletRequest request) {
+        return commerce.saveAddress(customer(request), null, body);
+    }
+
+    @PutMapping("/customer/addresses/{id}")
+    public Address updateAddress(@PathVariable Long id, @Valid @RequestBody AddressInput body, HttpServletRequest request) {
+        return commerce.saveAddress(customer(request), id, body);
+    }
+
+    @DeleteMapping("/customer/addresses/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAddress(@PathVariable Long id, HttpServletRequest request) { commerce.deleteAddress(customer(request), id); }
+
+    @GetMapping("/customer/shop-orders/{id}")
+    public Order order(@PathVariable Long id, HttpServletRequest request) { return commerce.order(id, customer(request)); }
+
+    @PostMapping("/customer/shop-orders/{id}/payment")
+    public Order pay(@PathVariable Long id, @Valid @RequestBody Pay body, HttpServletRequest request) {
+        return commerce.pay(id, customer(request), body);
+    }
+
+    @GetMapping("/customer/shop-orders/{id}/after-sales")
+    public List<Support> orderSupport(@PathVariable Long id, HttpServletRequest request) {
+        return commerce.orderSupport(id, customer(request));
+    }
+
+    @PostMapping("/customer/shop-orders/{id}/after-sales")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Support applySupport(@PathVariable Long id, @Valid @RequestBody SupportRequest body, HttpServletRequest request) {
+        return commerce.applySupport(id, customer(request), body);
+    }
+
+    @PutMapping("/seller/shop-orders/{id}/shipment")
+    public Order dispatch(@PathVariable Long id, @Valid @RequestBody Dispatch body) { return commerce.dispatch(id, body); }
+
+    @GetMapping("/seller/after-sales")
+    public PageView<Support> afterSales(@RequestParam(defaultValue="0") @Min(0) @Max(1000000) int page,
+            @RequestParam(defaultValue="10") @Min(1) @Max(20) int size) { return commerce.allSupport(page, size); }
+
+    @PutMapping("/seller/after-sales/{id}")
+    public Support handleSupport(@PathVariable Long id, @Valid @RequestBody SupportUpdate body) {
+        return commerce.handleSupport(id, body);
+    }
+
     @GetMapping("/customer/shop-orders")
     public PageView<Order> customerOrders(@RequestParam(defaultValue="0") @Min(0) @Max(1000000) int page,
             @RequestParam(defaultValue="20") @Min(1) @Max(100) int size, HttpServletRequest request) {

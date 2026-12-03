@@ -1,0 +1,57 @@
+{
+  "id": "C2-I03",
+  "iteration": 5,
+  "group": "综合接口测试",
+  "bucket": "C2",
+  "requirement": "C2-1～C2-6",
+  "title": "删除默认地址时自动设另一条为默认",
+  "method": "边界值",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "second": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/customer/addresses/${address}",
+      "status": 204,
+      "session": "buyer"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/addresses",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/0/id": "${second}",
+        "/0/primary": true
+      },
+      "absent": [
+        "/1"
+      ]
+    }
+  ]
+}

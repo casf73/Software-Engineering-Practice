@@ -1,0 +1,15 @@
+{
+  "id": "C2-F03",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C2",
+  "requirement": "C2",
+  "title": "编辑及删除收货地址",
+  "method": "场景法",
+  "steps": [
+    {
+      "action": "将非默认 B 的详细地址改为学府路 30 号后刷新，再删除默认 A。",
+      "expected": "B 的更新保留，删除 A 后 B 自动成为默认。"
+    }
+  ]
+}

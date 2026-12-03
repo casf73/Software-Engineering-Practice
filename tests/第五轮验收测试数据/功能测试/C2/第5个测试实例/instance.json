@@ -1,0 +1,15 @@
+{
+  "id": "C2-F05",
+  "iteration": 5,
+  "group": "功能测试",
+  "bucket": "C2",
+  "requirement": "C2",
+  "title": "下单时新增地址",
+  "method": "场景法",
+  "steps": [
+    {
+      "action": "已有默认 A，在结算弹窗新增 C（学府路 30 号）；保存后提交订单。",
+      "expected": "自动选中新地址 C，此单地址为 C；A 仍为默认。"
+    }
+  ]
+}

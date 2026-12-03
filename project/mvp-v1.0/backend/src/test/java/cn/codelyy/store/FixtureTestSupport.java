@@ -57,6 +57,7 @@ abstract class FixtureTestSupport {
   catch(Exception|AssertionError error){record.put("result","失败");record.put("error",error.toString());throw error;}
   finally{Path out=Path.of("target/acceptance-results",record.path("iteration").asText(),record.path("id").asText()+".json");Files.createDirectories(out.getParent());Files.writeString(out,mapper.writerWithDefaultPrettyPrinter().writeValueAsString(record),StandardCharsets.UTF_8);}
  }
+ protected boolean applyFixtureStep(String method, String path) { return false; }
  private void executeFixture(Path file) throws Exception {
   JsonNode fixture=mapper.readTree(Files.readString(file,StandardCharsets.UTF_8));
   Map<String,JsonNode> variables=new HashMap<>();Map<String,MockHttpSession> sessions=new HashMap<>();
@@ -64,6 +65,7 @@ abstract class FixtureTestSupport {
   for(JsonNode step:fixture.path("steps")){
    index++;String label=fixture.path("id").asText()+" 第"+index+"步";
    String path=resolve(step.path("path"),variables).asText();String method=step.path("method").asText();
+   if(applyFixtureStep(method,path))continue;
    // Explicit fixture-only setup for a record created under the historical guest rules.
    if(method.equals("SEED_LEGACY_INTENT")){
     JsonNode data=mapper.readTree(Files.readString(file.getParent().resolve(step.path("bodyFile").asText()),StandardCharsets.UTF_8));

@@ -1,0 +1,35 @@
+{
+  "id": "API-05-S05",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-05",
+  "requirement": "C2",
+  "title": "地址修改：空地区",
+  "method": "等价类划分",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/addresses/${address}",
+      "status": 400,
+      "session": "buyer",
+      "bodyFile": "请求数据03.json"
+    }
+  ]
+}

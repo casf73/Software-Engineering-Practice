@@ -1,0 +1,52 @@
+{
+  "id": "API-02-S02",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-02",
+  "requirement": "C1、C2",
+  "title": "定制下单：未开启定制",
+  "method": "状态转换",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/products/${product}/custom-orders",
+      "status": 409,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    }
+  ]
+}

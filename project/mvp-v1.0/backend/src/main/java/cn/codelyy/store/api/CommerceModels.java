@@ -2,6 +2,7 @@ package cn.codelyy.store.api;
 
 import cn.codelyy.store.domain.ProductStatus;
 import cn.codelyy.store.commerce.ShopOrder.Status;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
@@ -14,21 +15,59 @@ public final class CommerceModels {
     public record Quantity(@NotNull @Positive Integer quantity) {}
     public record Selection(@NotEmpty List<@NotNull @Positive Long> productIds) {}
     public record Checkout(@NotBlank @Pattern(regexp="[A-Za-z0-9_-]{8,64}") String requestId,
-                           @NotEmpty List<@NotNull @Positive Long> productIds) {}
+                           @NotEmpty List<@NotNull @Positive Long> productIds,
+                           @NotNull @Positive Long addressId, @NotNull Channel channel) {}
     public record Design(@NotBlank @Pattern(regexp="classic|modern|craft") String template,
                          @NotNull @Size(max=60) String text,
-                         @NotBlank @Pattern(regexp="none|heart|star|leaf") String motif,
-                         @NotBlank @Pattern(regexp="ink|rose|forest") String color) {}
+                         @NotBlank @Size(max=12) String motif,
+                         @NotBlank @Pattern(regexp="ink|rose|forest|#[0-9A-Fa-f]{6}") String color,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String motifLabel,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String colorLabel) {}
     public record CustomCheckout(@NotBlank @Pattern(regexp="[A-Za-z0-9_-]{8,64}") String requestId,
-                                 @NotNull @Valid Design design) {}
+                                 @NotNull @Valid Design design, @NotNull @Positive Long addressId,
+                                 @NotNull Channel channel) {}
+    public enum Channel { BANK_CARD, CREDIT_CARD, ALIPAY, WECHAT }
+    public enum PaymentResult { SUCCESS, FAILED, UNCONFIRMED }
+    public enum Carrier { SF, JD, ZTO, YTO }
+    public record Pay(@NotNull PaymentResult result) {}
+    public record AddressInput(@NotBlank @Size(max=80) String recipient,
+            @NotBlank @Pattern(regexp="(?=.*[0-9])[0-9+() -]{6,30}") String phone,
+            @NotBlank @Size(max=200) String region, @NotBlank @Size(max=200) String detail, boolean primary) {}
+    public record Address(Long id, String recipient, String phone, String region, String detail, boolean primary) {}
+    public record Delivery(String recipient, String phone, String region, String detail) {}
+    public record Dispatch(@NotNull Carrier carrier,
+            @NotBlank @Pattern(regexp="[A-Za-z0-9-]{4,64}") String trackingNumber) {}
+    public record Shipment(Carrier carrier, String trackingNumber, LocalDateTime shippedAt) {}
+    public record Payment(Channel channel, BigDecimal amount, String reference, LocalDateTime paidAt,
+                          PaymentResult lastResult, BigDecimal refundedAmount, LocalDateTime refundedAt) {}
+    public enum SupportStatus { SUBMITTED, NEGOTIATING, WAITING_RETURN, RECEIVED, COMPLETED, CANCELLED }
+    public enum Resolution { REFUND, RETURN_REFUND, EXCHANGE }
+    public enum SupportAction { ACCEPT, REQUIRE_RETURN, RECEIVE, FINISH }
+    public record SupportUpdate(@NotNull SupportAction action, Resolution resolution) {}
+    public record SupportRequest(@NotNull @PositiveOrZero Integer lineIndex,
+            @NotBlank @Size(max=80) String title, @NotBlank @Size(max=1000) String description,
+            @NotEmpty @Size(max=3) List<@NotBlank @Size(max=1398130) String> images) {}
+    public record SupportEvent(SupportStatus status, LocalDateTime time) {}
+    public record Support(Long id, Long orderId, int lineIndex, String productName, BigDecimal unitPrice, String customer,
+            String title, String description, List<String> images, SupportStatus status, Resolution resolution,
+            BigDecimal refundAmount, Channel refundChannel, List<SupportEvent> timeline) {}
     public record CustomSettings(boolean customizable, @Size(max=60) String artisanName,
-                                 @Size(max=500) String artisanBio) {}
+                                 @Size(max=500) String artisanBio,
+                                 @Valid CustomOptions options) {}
+    public record CustomOptions(
+            @NotEmpty @Size(max=3) List<@NotNull @Pattern(regexp="classic|modern|craft") String> templates,
+            @NotEmpty @Size(max=12) List<@NotNull @Valid CustomChoice> motifs,
+            @NotEmpty @Size(max=12) List<@NotNull @Valid CustomChoice> colors,
+            boolean allowText, @Size(max=100) String textHint) {}
+    public record CustomChoice(@NotBlank @Size(max=20) String label,
+                               @NotBlank @Size(max=12) String value) {}
     public record Advance(@NotNull Status status) {}
     public record Item(Long productId, String name, BigDecimal price, int stock, ProductStatus status,
-                       Integer quantity) {}
+                       Integer quantity, String thumbnailUrl) {}
     public record OrderLine(Long productId, String name, BigDecimal unitPrice, int quantity,
                             Design design, String artisanName) {}
     public record Event(Status status, LocalDateTime time) {}
     public record Order(Long id, Status status, BigDecimal total, LocalDateTime createdAt, String customer,
-                        List<OrderLine> items, List<Event> timeline) {}
+                        List<OrderLine> items, List<Event> timeline, LocalDateTime paymentDueAt,
+                        Delivery delivery, Payment payment, Shipment shipment) {}
 }

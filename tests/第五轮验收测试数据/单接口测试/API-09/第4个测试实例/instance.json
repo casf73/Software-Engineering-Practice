@@ -1,0 +1,16 @@
+{
+  "id": "API-09-S04",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-09",
+  "requirement": "C3",
+  "title": "买家售后查询：匿名拒绝",
+  "method": "权限隔离",
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders/1/after-sales",
+      "status": 401
+    }
+  ]
+}

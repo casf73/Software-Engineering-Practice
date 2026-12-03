@@ -1,0 +1,86 @@
+{
+  "id": "API-16-S01",
+  "iteration": 5,
+  "group": "单接口测试",
+  "bucket": "API-16",
+  "requirement": "C1",
+  "title": "卖家取消订单：待付款取消无退款",
+  "method": "状态转换",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "address": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "product": "/id"
+      },
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${product}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "assertions": {
+        "/status": "PENDING_PAYMENT",
+        "/payment/channel": "ALIPAY"
+      },
+      "capture": {
+        "order": "/id"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/shop-orders/${order}/cancel",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "CANCELLED",
+        "/payment/refundedAmount": 0
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/seller/products?size=1",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/items/0/stock": 3,
+        "/items/0/id": "${product}"
+      }
+    }
+  ]
+}

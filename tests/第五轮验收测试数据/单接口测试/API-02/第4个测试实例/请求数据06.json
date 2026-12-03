@@ -1,0 +1,11 @@
+{
+  "design": {
+    "template": "classic",
+    "motif": "heart",
+    "color": "ink",
+    "text": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+  },
+  "addressId": "${address}",
+  "channel": "WECHAT",
+  "requestId": "custom-test-501"
+}
