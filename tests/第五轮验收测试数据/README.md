@@ -4,4 +4,5 @@
 
 - 功能测试：查看实例内的操作步骤和预期。
 - 综合接口与单接口测试：按 instance.json 列出的步骤执行，JSON 请求数据单独保存。
+- 回归测试：前四轮跨轮交叉点的功能回归，查看 [回归测试/README.md](回归测试/README.md)。
 - 从仓库根目录运行 tests\\run-iteration5-tests.cmd。
