@@ -19,6 +19,9 @@
       "path": "/api/customer/addresses",
       "status": 400,
       "session": "buyer",
+      "assertions": {
+        "/message": "手机号格式不正确，请检查号码（例如 13800138000）"
+      },
       "bodyFile": "请求数据02.json"
     },
     {

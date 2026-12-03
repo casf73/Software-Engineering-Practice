@@ -133,7 +133,8 @@
       "session": "buyer",
       "assertions": {
         "/status": "PAID",
-        "/payment/lastResult": "SUCCESS"
+        "/payment/lastResult": "SUCCESS",
+        "/payment/channel": "CREDIT_CARD"
       },
       "bodyFile": "请求数据11.json"
     },
@@ -144,7 +145,8 @@
       "session": "buyer",
       "assertions": {
         "/status": "PAID",
-        "/payment/lastResult": "SUCCESS"
+        "/payment/lastResult": "SUCCESS",
+        "/payment/channel": "CREDIT_CARD"
       }
     },
     {

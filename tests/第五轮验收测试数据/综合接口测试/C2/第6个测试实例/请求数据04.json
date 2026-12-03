@@ -1,5 +1,9 @@
 {
   "name": "木牌",
   "price": 28,
-  "stock": 3
+  "stock": 3,
+  "images": [
+    "/uploads/order-test-first.png",
+    "/uploads/order-test-second.jpg"
+  ]
 }

@@ -10,6 +10,7 @@ const router = createRouter({
     { path: '/customer/register', name: 'customer-register', component: () => import('../views/CustomerAuthView.vue') },
     { path: '/customer/account', name: 'customer-account', component: () => import('../views/CustomerAccountView.vue'), meta: { customerOnly: true } },
     { path: '/customer/cart', name: 'customer-cart', component: () => import('../views/ShoppingListView.vue'), meta: { customerOnly: true } },
+    { path: '/customer/checkout', name: 'customer-checkout', component: () => import('../views/CheckoutView.vue'), meta: { customerOnly: true } },
     { path: '/customer/favorites', name: 'customer-favorites', component: () => import('../views/ShoppingListView.vue'), meta: { customerOnly: true } },
     { path: '/customer/shop-orders', name: 'customer-orders', component: () => import('../views/ShopOrdersView.vue'), meta: { customerOnly: true } },
     { path: '/customer/addresses', name: 'customer-addresses', component: () => import('../views/ShippingAddressesView.vue'), meta: { customerOnly: true } },

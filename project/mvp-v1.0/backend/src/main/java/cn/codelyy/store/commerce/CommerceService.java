@@ -144,8 +144,10 @@ public class CommerceService {
             query.setParameter("id", customerId);
             count.setParameter("id", customerId);
         }
-        return new PageView<>(query.setFirstResult(page * size).setMaxResults(size)
-                .getResultList().stream().map(this::view).toList(), count.getSingleResult(), page, size);
+        List<ShopOrder> rows = query.setFirstResult(page * size).setMaxResults(size).getResultList();
+        Map<Long, String> thumbnails = orderThumbnails(rows);
+        return new PageView<>(rows.stream().map(order -> view(order, thumbnails)).toList(),
+                count.getSingleResult(), page, size);
     }
 
     public Order advance(Long id, Status next) {
@@ -244,6 +246,7 @@ public class CommerceService {
             order.paidAt = LocalDateTime.now();
             order.changeStatus(Status.PAID);
         }
+        if (request.channel() != null) order.channel = request.channel();
         order.lastPaymentResult = request.result();
         return view(order);
     }
@@ -500,17 +503,37 @@ public class CommerceService {
 
     private Item view(ShoppingEntry row) {
         Product product = row.product;
-        String images = product.getImageUrls();
-        int separator = images == null ? -1 : images.indexOf('|');
-        String thumbnail = separator < 0 ? images : images.substring(0, separator);
         return new Item(product.getId(), product.getName(), product.getPrice(), product.getStock(),
-                product.getStatus(), row.quantity, thumbnail == null || thumbnail.isBlank() ? null : thumbnail);
+                product.getStatus(), row.quantity, firstImage(product.getImageUrls()));
+    }
+
+    private String firstImage(String images) {
+        if (images == null) return null;
+        int separator = images.indexOf('|');
+        String thumbnail = separator < 0 ? images : images.substring(0, separator);
+        return thumbnail.isBlank() ? null : thumbnail;
+    }
+
+    private Map<Long, String> orderThumbnails(List<ShopOrder> orders) {
+        List<Long> productIds = orders.stream().flatMap(order -> order.items.stream())
+                .map(line -> line.productId).distinct().toList();
+        Map<Long, String> thumbnails = new HashMap<>();
+        if (!productIds.isEmpty()) {
+            for (Product product : products.findAllById(productIds)) {
+                thumbnails.put(product.getId(), firstImage(product.getImageUrls()));
+            }
+        }
+        return thumbnails;
     }
 
     private Order view(ShopOrder order) {
+        return view(order, orderThumbnails(List.of(order)));
+    }
+
+    private Order view(ShopOrder order, Map<Long, String> thumbnails) {
         return new Order(order.id, order.status, order.total, order.createdAt, order.customer.getUsername(),
                 order.items.stream().map(line -> new OrderLine(line.productId, line.name, line.unitPrice,
-                        line.quantity, line.design(), line.artisanName)).toList(),
+                        line.quantity, line.design(), line.artisanName, thumbnails.get(line.productId))).toList(),
                 order.timeline.stream().map(event -> new Event(event.status, event.time)).toList(),
                 order.channel == null ? null : order.createdAt.plusHours(24),
                 order.channel == null ? null : new Delivery(order.deliveryRecipient, order.deliveryPhone, order.deliveryRegion, order.deliveryDetail),

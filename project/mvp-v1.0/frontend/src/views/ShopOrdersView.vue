@@ -44,7 +44,8 @@
           <span v-if="Number(order.payment.refundedAmount) > 0">
             模拟退款 ¥{{ formatPrice(order.payment.refundedAmount) }} · 原路退回
           </span>
-          <RouterLink v-if="!seller && order.status === 'PENDING_PAYMENT'" :to="{ name: 'customer-payment', params: { id: order.id } }">去支付</RouterLink>
+          <RouterLink v-if="!seller && order.status === 'PENDING_PAYMENT'" class="pay-link"
+            :to="{ name: 'customer-payment', params: { id: order.id } }">去支付</RouterLink>
           <RouterLink v-if="!seller && order.payment.paidAt" :to="{ name: 'customer-after-sales', params: { id: order.id } }">{{ order.status === 'CANCELLED' ? '查看售后' : '申请／查看售后' }}</RouterLink>
         </div>
         <p v-if="order.delivery" class="order-extra">收货地址：{{ addressText(order.delivery) }}</p>
@@ -55,10 +56,13 @@
           <a :href="carriers[order.shipment.carrier].url" target="_blank" rel="noopener noreferrer">到快递官网查询轨迹</a>
         </div>
         <ul class="order-lines">
-          <li v-for="(line, index) in order.items" :key="index">
-            {{ line.name }} × {{ line.quantity }} · ¥{{ formatPrice(line.unitPrice) }}
-            <span v-if="line.artisanName" class="muted">匠人：{{ line.artisanName }}</span>
-            <span v-if="line.design" class="design">定制：{{ designLabel(line.design) }}</span>
+          <li v-for="(line, index) in order.items" :key="index" class="order-line">
+            <ProductImage v-if="!seller" class="order-thumbnail" :src="line.thumbnailUrl || ''" :alt="line.name" />
+            <div>
+              {{ line.name }} × {{ line.quantity }} · ¥{{ formatPrice(line.unitPrice) }}
+              <span v-if="line.artisanName" class="muted">匠人：{{ line.artisanName }}</span>
+              <span v-if="line.design" class="design">定制：{{ designLabel(line.design) }}</span>
+            </div>
           </li>
         </ul>
 
@@ -105,6 +109,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '../components/common/PageHeader.vue'
+import ProductImage from '../components/common/ProductImage.vue'
 import AppDialog from '../components/common/AppDialog.vue'
 import { addressText, carriers, channels } from '../utils/fulfillment'
 import { commerceApi } from '../api/commerceApi'
@@ -243,7 +248,33 @@ onMounted(reload)
 .order-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .order-head .muted, .order-lines .muted { color: #7b8494; }
 .order-extra { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0; overflow-wrap: anywhere; }
+.pay-link {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 11px;
+  border: 1px solid #c42b2b;
+  border-radius: 4px;
+  background: #fff;
+  color: #a51f24;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pay-link:hover { background: #fff1f1; }
+.pay-link:focus-visible { outline: 2px solid #a51f24; outline-offset: 2px; }
 .order-lines { list-style: none; padding: 8px 0 0; display: grid; gap: 6px; }
+.order-line { display: flex; align-items: center; gap: 12px; }
+.order-thumbnail.product-image {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+.order-thumbnail :deep(img) { object-fit: contain; }
+.order-thumbnail :deep(.product-image-placeholder) { padding: 4px; font-size: 12px; text-align: center; }
 .order-lines .design { margin-left: 10px; color: #7b8494; }
 .timeline { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 0; color: #7b8494; font-size: 13px; }
 .more { display: flex; justify-content: center; padding-top: 16px; }

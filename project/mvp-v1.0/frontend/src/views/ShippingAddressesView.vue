@@ -1,6 +1,10 @@
 <template>
   <section class="content-width">
-    <PageHeader title="收货地址" description="可保存多个地址；下单默认使用默认地址，也可以临时改选。" />
+    <PageHeader title="收货地址" description="可保存多个地址；下单默认使用默认地址，也可以临时改选。">
+      <template v-if="$route.query.checkoutItems" #actions>
+        <RouterLink :to="{ name: 'customer-checkout', query: { items: $route.query.checkoutItems } }">返回确认订单</RouterLink>
+      </template>
+    </PageHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <el-button type="primary" :disabled="busy" @click="open()">新增地址</el-button>
     <p v-if="!rows.length">暂无收货地址</p>

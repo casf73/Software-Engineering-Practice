@@ -76,7 +76,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { commerceApi, newOrderRequestId } from '../api/commerceApi'
+import { addOneToCart, commerceApi, newOrderRequestId } from '../api/commerceApi'
 import { apiErrorMessage } from '../api/http'
 import { clearCustomerSession, customerSession } from '../stores/customerSession'
 import { formatPrice } from '../utils/format'
@@ -135,9 +135,7 @@ async function act(action) {
 
 function addToCart() {
   return act(async () => {
-    const { data } = await commerceApi.cart()
-    const row = data.find(x => x.productId === product.id)
-    await commerceApi.quantity(product.id, (row?.quantity || 0) + 1)
+    await addOneToCart(product.id)
     ElMessage.success('已加入购物车')
   })
 }
