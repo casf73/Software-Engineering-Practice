@@ -22,7 +22,6 @@ import { useRoute, useRouter } from 'vue-router'
 const menuItems = [
   { key: 'overview', label: '概览' },
   { key: 'product', label: '商品管理' },
-  { key: 'queue', label: '购买意向' },
   { key: 'customers', label: '客户管理' },
   { key: 'categories', label: '分类管理' },
   { key: 'account', label: '账号管理' },

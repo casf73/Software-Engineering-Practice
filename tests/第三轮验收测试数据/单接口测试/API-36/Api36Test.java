@@ -10,10 +10,7 @@ import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.*;
 /** 卖家客户详情查询: GET /api/seller/customers/{id} */
 class Api36Test extends SingleApiTestSupport {
- @Test @DisplayName("API-36-01 正常查询客户")
- void case01() throws Exception {
-  var r=get("/api/seller/customers/"+customer.getId(),s,200);eq(r,"/id",customer.getId());eq(r,"/username","buyer01");eq(r,"/phone","13800000001");eq(r,"/defaultLocation","学校南门");assertFalse(r.path("createdAt").asText().isBlank());noSecrets(r);
- }
+
  @Test @DisplayName("API-36-02 客户不存在")
  void case02() throws Exception {
   get("/api/seller/customers/"+MISSING,s,404);

@@ -26,8 +26,5 @@ class Api13Test extends SingleApiTestSupport {
  void case04() throws Exception {
   var both=dual();post("/api/customer/logout",both,null,204);loggedOut(both,"customer");eq(get("/api/seller/session",both,200),"/authenticated",true);
  }
- @Test @DisplayName("API-13-05 退出后私人接口受限")
- void case05() throws Exception {
-  intent(product());post("/api/customer/logout",b,null,204);get("/api/customer/orders",b,401);
- }
+
 }

@@ -16,6 +16,7 @@ public class SellerAuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        if (!(handler instanceof org.springframework.web.method.HandlerMethod)) return true;
         var session = request.getSession(false);
         if (session != null && credentials.isCurrentSession(session.getAttribute(SESSION_KEY))) return true;
         response.setStatus(HttpStatus.UNAUTHORIZED.value());

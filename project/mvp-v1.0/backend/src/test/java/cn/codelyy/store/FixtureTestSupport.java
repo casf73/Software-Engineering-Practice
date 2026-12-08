@@ -26,11 +26,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 abstract class FixtureTestSupport {
  private static final String INITIAL_HASH=PasswordHasher.hash("123456");
  @Autowired CustomerRepository customers;
- @Autowired MockMvc mvc; @Autowired ObjectMapper mapper;
- @Autowired IntentRepository intents; @Autowired ProductRepository products;
+ @Autowired MockMvc mvc; @Autowired ObjectMapper mapper; @Autowired ProductRepository products;
  @Autowired CategoryRepository categories; @Autowired SellerAccountRepository accounts;
  @BeforeEach void reset(){
-  intents.deleteAll();customers.deleteAll();products.deleteAll();
+  customers.deleteAll();products.deleteAll();
   var all=categories.findAll();all.stream().filter(c->c.getParent()!=null).forEach(categories::delete);
   categories.deleteAll();
   SellerAccount account=accounts.findById(1L).orElseThrow();account.setPasswordHash(INITIAL_HASH);account.setSessionVersion(account.getSessionVersion()+1);accounts.saveAndFlush(account);
@@ -43,7 +42,7 @@ abstract class FixtureTestSupport {
     ObjectMapper reader=new ObjectMapper();List<Path> files=new ArrayList<>();
     try(var walk=Files.walk(data)){for(Path p:walk.filter(p->p.getFileName().toString().equals("instance.json")).sorted().toList()){
      JsonNode node=reader.readTree(Files.readString(p,StandardCharsets.UTF_8));
-     if(node.path("steps").isArray()&&!node.path("steps").isEmpty()&&node.path("steps").get(0).isObject())files.add(p);
+     if(RetirementScope.isActive(p) && node.path("steps").isArray()&&!node.path("steps").isEmpty()&&node.path("steps").get(0).isObject())files.add(p);
     }}
     if(files.isEmpty())throw new IllegalStateException("没有可执行实例："+data);
     return files.stream();
@@ -66,17 +65,6 @@ abstract class FixtureTestSupport {
    index++;String label=fixture.path("id").asText()+" 第"+index+"步";
    String path=resolve(step.path("path"),variables).asText();String method=step.path("method").asText();
    if(applyFixtureStep(method,path))continue;
-   // Explicit fixture-only setup for a record created under the historical guest rules.
-   if(method.equals("SEED_LEGACY_INTENT")){
-    JsonNode data=mapper.readTree(Files.readString(file.getParent().resolve(step.path("bodyFile").asText()),StandardCharsets.UTF_8));
-    var product=products.findById(Long.valueOf(path)).orElseThrow();
-    var historical=new cn.codelyy.store.domain.PurchaseIntent();
-    historical.setProduct(product);historical.setName(data.path("name").asText());historical.setPhone(data.path("phone").asText());
-    historical.setProductNameSnapshot(product.getName());historical.setPriceSnapshot(product.getPrice());
-    historical.setPasscode("OLDVISITOR123");historical.setStatus(cn.codelyy.store.domain.IntentStatus.WAITING);
-    intents.saveAndFlush(historical);assertNull(historical.getCustomer());
-    variables.put("guest",TextNode.valueOf(historical.getPasscode()));continue;
-   }
    MockHttpServletRequestBuilder request;
    if(method.equals("UPLOAD")){
     Path upload=file.getParent().resolve(step.path("file").asText()).normalize();assertTrue(upload.startsWith(file.getParent()));

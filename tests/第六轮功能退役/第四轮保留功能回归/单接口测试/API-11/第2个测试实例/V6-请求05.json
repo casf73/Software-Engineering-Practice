@@ -1,0 +1,8 @@
+{
+  "requestId": "test-key-0001",
+  "productIds": [
+    "${p}"
+  ],
+  "addressId": "${v6address2}",
+  "channel": "ALIPAY"
+}

@@ -13,8 +13,7 @@ import java.util.*;
 public class CustomerService {
     public static final String SESSION_KEY="customer-account-id";
     private final CustomerRepository customers;
-    private final IntentRepository intents;
-    public CustomerService(CustomerRepository customers,IntentRepository intents){this.customers=customers;this.intents=intents;}
+    public CustomerService(CustomerRepository customers){this.customers=customers;}
     @Transactional
     public CustomerView register(CustomerRegisterRequest request){
         String key=request.username().trim().toLowerCase(Locale.ROOT);
@@ -22,7 +21,7 @@ public class CustomerService {
         Customer customer=new Customer();
         customer.setUsername(request.username().trim());customer.setUsernameKey(key);
         customer.setPasswordHash(PasswordHasher.hash(request.password()));
-        customer.setPhone(request.phone().trim());customer.setDefaultLocation(request.defaultLocation().trim());
+        customer.setPhone(request.phone().trim());
         return view(customers.saveAndFlush(customer));
     }
     @Transactional(readOnly=true)
@@ -52,23 +51,5 @@ public class CustomerService {
     }
     @Transactional(readOnly=true)
     public CustomerView customer(Long id){return view(customers.findById(id).orElseThrow(()->ApiException.notFound("客户不存在")));}
-    @Transactional(readOnly=true)
-    public PageView<CustomerOrderView> orders(Long customerId,int page,int size,boolean includePasscode){
-        if(!customers.existsById(customerId))throw ApiException.notFound("客户不存在");
-        var data=intents.findByCustomerIdOrderBySubmittedAtDescIdDesc(customerId,PageRequest.of(page,size));
-        return new PageView<>(data.getContent().stream().map(i->orderView(i,includePasscode)).toList(),data.getTotalElements(),page,size);
-    }
-    private CustomerOrderView orderView(PurchaseIntent intent,boolean includePasscode){
-        Product product=intent.getProduct();Integer position=null;
-        if(intent.getStatus()==IntentStatus.WAITING){
-            var queue=intents.findByProductIdAndStatusOrderByQueueAtAscIdAsc(product.getId(),IntentStatus.WAITING);
-            for(int i=0;i<queue.size();i++)if(Objects.equals(queue.get(i).getId(),intent.getId())){position=i+1;break;}
-        }
-        return new CustomerOrderView(intent.getId(),product.getId(),
-            intent.getProductNameSnapshot()==null?product.getName():intent.getProductNameSnapshot(),
-            intent.getPriceSnapshot()==null?product.getPrice():intent.getPriceSnapshot(),
-            intent.getName(),intent.getPhone(),intent.getMeetingLocation(),intent.getStatus(),intent.getSubmittedAt(),position,
-            includePasscode?intent.getPasscode():null,product.getStatus());
-    }
-    private CustomerView view(Customer customer){return new CustomerView(customer.getId(),customer.getUsername(),customer.getPhone(),customer.getDefaultLocation(),customer.getCreatedAt());}
+    private CustomerView view(Customer customer){return new CustomerView(customer.getId(),customer.getUsername(),customer.getPhone(),customer.getCreatedAt());}
 }

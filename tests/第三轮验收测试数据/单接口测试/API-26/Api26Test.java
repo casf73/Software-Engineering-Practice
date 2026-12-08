@@ -26,8 +26,5 @@ class Api26Test extends SingleApiTestSupport {
  void case04() throws Exception {
   post("/api/seller/products/"+MISSING+"/relist",s,null,404);
  }
- @Test @DisplayName("API-26-05 不恢复已结束意向")
- void case05() throws Exception {
-  var p=product();var i=intent(p);post("/api/seller/products/"+p.getId()+"/delist",s,null,204);var ended=reload(i);p=reload(p);p.setStock(3);products.saveAndFlush(p);eq(post("/api/seller/products/"+p.getId()+"/relist",s,null,200),"/status","ON_SALE");unchanged(ended);assertEquals(IntentStatus.PRODUCT_DELISTED,reload(i).getStatus());assertNull(reload(i).getPasscode());get("/api/public/intents/"+i.getPasscode(),null,404);
- }
+
 }

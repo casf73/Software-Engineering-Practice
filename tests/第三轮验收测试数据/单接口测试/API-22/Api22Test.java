@@ -22,10 +22,7 @@ class Api22Test extends SingleApiTestSupport {
  void case03() throws Exception {
   var p=product();var data=productBody();data.put("stock",0);var r=put("/api/seller/products/"+p.getId(),s,data,200);eq(r,"/stock",0);eq(r,"/status","DELISTED");get("/api/public/products/"+p.getId(),null,404);
  }
- @Test @DisplayName("API-22-04 交易中拒绝编辑")
- void case04() throws Exception {
-  var p=product();var i=intent(p);trading(p,i);put("/api/seller/products/"+p.getId(),s,productBody(),409);unchanged(p);unchanged(i);
- }
+
  @Test @DisplayName("API-22-05 商品不存在")
  void case05() throws Exception {
   product();put("/api/seller/products/"+MISSING,s,productBody(),404);

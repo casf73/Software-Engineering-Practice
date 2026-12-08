@@ -56,7 +56,7 @@ class IterationFiveFixtureIntegrationTest extends FixtureTestSupport {
             if (Files.isDirectory(directory)) {
                 try (Stream<Path> files = Files.walk(directory)) {
                     return files.filter(file -> file.getFileName().toString().equals("instance.json"))
-                        .sorted().toList().stream();
+                        .filter(RetirementScope::isActive).sorted().toList().stream();
                 }
             }
         }

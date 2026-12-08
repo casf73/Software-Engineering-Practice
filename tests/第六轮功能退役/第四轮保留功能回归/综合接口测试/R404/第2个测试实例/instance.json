@@ -1,0 +1,114 @@
+{
+  "id": "R404-02",
+  "iteration": 4,
+  "title": "客户备货完成时仍可取消",
+  "designMethod": "状态边界",
+  "endpoint": null,
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "bodyFile": "V6-地址02.json",
+      "capture": {
+        "v6address2": "/id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "p": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${p}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "o": "/id"
+      },
+      "bodyFile": "V6-请求05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${o}/payment",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "V6-支付05.json",
+      "assertions": {
+        "/status": "PAID"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${o}/status",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "CONFIRMED"
+      },
+      "bodyFile": "请求数据06.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/seller/shop-orders/${o}/status",
+      "status": 200,
+      "session": "seller",
+      "assertions": {
+        "/status": "PREPARED"
+      },
+      "bodyFile": "请求数据07.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${o}/cancel",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/status": "CANCELLED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/products/${p}",
+      "status": 200,
+      "assertions": {
+        "/stock": 3,
+        "/status": "ON_SALE"
+      }
+    }
+  ],
+  "expected": "逐步核对HTTP状态、返回字段与业务结果",
+  "sourceHistoricalFixture": "tests/第四轮验收测试数据/综合接口测试/R404/第2个测试实例/instance.json",
+  "v6Changes": [
+    "先支付再推进旧订单回归",
+    "结算补充本人地址与渠道"
+  ]
+}

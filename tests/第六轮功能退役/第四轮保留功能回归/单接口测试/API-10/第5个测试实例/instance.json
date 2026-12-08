@@ -1,0 +1,17 @@
+{
+  "id": "API-10-05",
+  "iteration": 4,
+  "title": "匿名浏览订单",
+  "designMethod": "权限隔离",
+  "endpoint": "GET /api/customer/shop-orders",
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders",
+      "status": 401
+    }
+  ],
+  "expected": "逐步核对HTTP状态、返回字段与业务结果",
+  "sourceHistoricalFixture": "tests/第四轮验收测试数据/单接口测试/API-10/第5个测试实例/instance.json",
+  "v6Changes": []
+}
