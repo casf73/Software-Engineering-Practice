@@ -4,10 +4,10 @@
       :description="seller ? '查看客户订单，按顺序处理订单状态。' : '查看付款、物流和售后进度；未发货订单可在此取消。'">
       <template #actions>
         <el-button :disabled="loading || busyId !== 0" @click="reload">刷新</el-button>
-        <RouterLink v-if="seller" :to="{ name: 'seller-after-sales' }">售后管理</RouterLink>
+        <el-button v-if="seller" @click="router.push({ name: 'seller-after-sales' })">售后管理</el-button>
         <template v-else>
-          <RouterLink :to="{ name: 'customer-addresses' }">收货地址</RouterLink>
-          <RouterLink :to="{ name: 'customer-cart' }">返回购物车</RouterLink>
+          <el-button @click="router.push({ name: 'customer-addresses' })">收货地址</el-button>
+          <el-button @click="router.push({ name: 'customer-cart' })">返回购物车</el-button>
         </template>
       </template>
     </PageHeader>
@@ -39,7 +39,7 @@
 
         <div v-if="order.payment" class="order-extra">
           <span>支付方式：{{ channels[order.payment.channel] }}</span>
-          <span v-if="order.status === 'PENDING_PAYMENT'">支付截止：{{ formatDateTime(order.paymentDueAt) }}</span>
+          <span v-if="order.status === 'PENDING_PAYMENT'">剩余支付时间：<strong class="countdown">{{ remainingTime(order.paymentDueAt) }}</strong>（截止 {{ formatDateTime(order.paymentDueAt) }}）</span>
           <span v-if="order.payment.paidAt">模拟支付流水：{{ order.payment.reference }}</span>
           <span v-if="Number(order.payment.refundedAmount) > 0">
             模拟退款 ¥{{ formatPrice(order.payment.refundedAmount) }} · 原路退回
@@ -52,16 +52,23 @@
         <div v-if="order.shipment" class="order-extra">
           <span>{{ carriers[order.shipment.carrier].name }} · 运单号 {{ order.shipment.trackingNumber }}</span>
           <span>商家已发货：{{ formatDateTime(order.shipment.shippedAt) }}</span>
+          <el-button size="small" type="primary" plain @click="openLogistics(order)">查看物流</el-button>
           <el-button v-if="!seller" size="small" @click="copyTrackingNumber(order.shipment.trackingNumber)">复制运单号</el-button>
           <a :href="carriers[order.shipment.carrier].url" target="_blank" rel="noopener noreferrer">到快递官网查询轨迹</a>
         </div>
         <ul class="order-lines">
           <li v-for="(line, index) in order.items" :key="index" class="order-line">
             <ProductImage v-if="!seller" class="order-thumbnail" :src="line.thumbnailUrl || ''" :alt="line.name" />
-            <div>
-              {{ line.name }} × {{ line.quantity }} · ¥{{ formatPrice(line.unitPrice) }}
-              <span v-if="line.artisanName" class="muted">匠人：{{ line.artisanName }}</span>
-              <span v-if="line.design" class="design">定制：{{ designLabel(line.design) }}</span>
+            <div class="order-line-body">
+              <div>
+                {{ line.name }} × {{ line.quantity }} · ¥{{ formatPrice(line.unitPrice) }}
+                <el-tag v-if="line.design" size="small" effect="plain" style="margin-left:6px">定制</el-tag>
+                <span v-if="line.artisanName" class="muted" style="margin-left:6px">匠人：{{ line.artisanName }}</span>
+              </div>
+              <div v-if="line.design" class="order-design-box">
+                <GiftPreview class="order-gift-preview" :design="line.design" />
+                <span class="design">定制：{{ designLabel(line.design) }}</span>
+              </div>
             </div>
           </li>
         </ul>
@@ -77,6 +84,24 @@
     <div v-if="orders.length < total" class="more">
       <el-button :disabled="loading || busyId !== 0" @click="loadMore">加载更多</el-button>
     </div>
+    <p class="order-notice">订单状态：待支付 → 已支付 → 商家确认 → 备货完成 → 已发货 → 交易完成。待支付超过 24 小时自动取消；已支付订单取消时按原渠道退款并回补库存。</p>
+    <AppDialog v-model="logisticsOpen" title="物流查询" width="min(560px, 92vw)">
+      <div v-if="logisticsOrder?.shipment" class="logistics-detail">
+        <dl class="logistics-dl">
+          <div><dt>订单号</dt><dd>#{{ logisticsOrder.id }}</dd></div>
+          <div><dt>物流服务商</dt><dd>{{ carriers[logisticsOrder.shipment.carrier].name }}</dd></div>
+          <div><dt>运单号</dt><dd>{{ logisticsOrder.shipment.trackingNumber }}</dd></div>
+          <div><dt>发货时间</dt><dd>{{ formatDateTime(logisticsOrder.shipment.shippedAt) }}</dd></div>
+          <div v-if="logisticsOrder.delivery"><dt>收货地址</dt><dd>{{ addressText(logisticsOrder.delivery) }}</dd></div>
+        </dl>
+        <p class="logistics-note">系统仅展示已录入物流信息与官网查询入口，物流状态以物流服务商返回为准，不做超时异常预警。</p>
+      </div>
+      <template #footer>
+        <el-button v-if="logisticsOrder?.shipment" @click="copyTrackingNumber(logisticsOrder.shipment.trackingNumber)">复制运单号</el-button>
+        <a v-if="logisticsOrder?.shipment" class="el-button el-button--primary" :href="carriers[logisticsOrder.shipment.carrier].url" target="_blank" rel="noopener noreferrer">到快递官网查询</a>
+        <el-button @click="logisticsOpen = false">关闭</el-button>
+      </template>
+    </AppDialog>
     <AppDialog v-model="shippingOpen" title="订单发货" width="min(520px, 92vw)">
       <div v-if="shippingOrder">
         <p><strong>订单 #{{ shippingOrder.id }}</strong> · 客户：{{ shippingOrder.customer }}</p>
@@ -105,12 +130,13 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '../components/common/PageHeader.vue'
 import ProductImage from '../components/common/ProductImage.vue'
 import AppDialog from '../components/common/AppDialog.vue'
+import GiftPreview from '../components/GiftPreview.vue'
 import { addressText, carriers, channels } from '../utils/fulfillment'
 import { commerceApi } from '../api/commerceApi'
 import { apiErrorMessage } from '../api/http'
@@ -128,10 +154,22 @@ const error = ref('')
 const shippingOpen = ref(false)
 const shippingOrder = ref(null)
 const shipForm = reactive({ carrier: 'SF', trackingNumber: '' })
+const logisticsOpen = ref(false)
+const logisticsOrder = ref(null)
+const now = ref(Date.now())
+let timer
+function openLogistics(order) { logisticsOrder.value = order; logisticsOpen.value = true }
+function remainingTime(dueAt) {
+  const deadline = new Date(dueAt).getTime()
+  if (!Number.isFinite(deadline)) return '—'
+  const seconds = Math.max(0, Math.ceil((deadline - now.value) / 1000))
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(value => String(value).padStart(2, '0')).join(':')
+}
 
 const statusLabels = {
-  PLACED: '客户下单', PENDING_PAYMENT: '待支付', PAID: '已支付', CONFIRMED: '已确认', PREPARED: '备货完成',
-  SHIPPING: '已发货', COMPLETED: '已完成', CANCELLED: '已取消',
+  PLACED: '客户下单', PENDING_PAYMENT: '待支付', PAID: '已支付', CONFIRMED: '商家确认', PREPARED: '备货完成',
+  SHIPPING: '已发货', COMPLETED: '交易完成', CANCELLED: '已取消',
 }
 const statusTags = {
   PLACED: 'primary', PENDING_PAYMENT: 'warning', PAID: 'success', CONFIRMED: 'primary', PREPARED: 'warning',
@@ -239,7 +277,11 @@ async function copyTrackingNumber(number) {
   }
 }
 
-onMounted(reload)
+onMounted(() => {
+  timer = setInterval(() => { now.value = Date.now() }, 1000)
+  reload()
+})
+onUnmounted(() => { clearInterval(timer) })
 </script>
 
 <style scoped>
@@ -275,7 +317,16 @@ onMounted(reload)
 }
 .order-thumbnail :deep(img) { object-fit: contain; }
 .order-thumbnail :deep(.product-image-placeholder) { padding: 4px; font-size: 12px; text-align: center; }
-.order-lines .design { margin-left: 10px; color: #7b8494; }
+.order-lines .design { color: #7b8494; font-size: 13px; }
+.order-line-body { display: grid; gap: 6px; min-width: 0; }
+.order-design-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.order-gift-preview { max-width: 240px; }
+.countdown { color: #b42328; }
+.order-notice { margin: 16px 0 0; font-size: 13px; color: var(--el-text-color-secondary); }
+.logistics-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
+.logistics-dl dt { font-size: 12px; color: var(--el-text-color-secondary); margin-bottom: 4px; }
+.logistics-dl dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.logistics-note { margin: 0; font-size: 12px; color: var(--el-text-color-secondary); }
 .timeline { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 0; color: #7b8494; font-size: 13px; }
 .more { display: flex; justify-content: center; padding-top: 16px; }
 </style>

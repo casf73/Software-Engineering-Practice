@@ -60,15 +60,6 @@ public class SellerController {
         session.removeAttribute(SellerAuthInterceptor.SESSION_KEY);
     }
 
-    @PostMapping("/products/current/freeze")
-    public ProductView freezeProduct() { return store.freezeCurrentProduct(); }
-
-    @PostMapping("/products/current/unfreeze")
-    public ProductView unfreezeProduct() { return store.unfreezeCurrentProduct(); }
-
-    @GetMapping("/workbench")
-    public WorkbenchView workbench() { return store.workbench(); }
-
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductView createProduct(@Valid @RequestBody ProductRequest request) {
@@ -96,21 +87,6 @@ public class SellerController {
         if (!destination.startsWith(uploadPath)) throw ApiException.badRequest("图片文件名无效");
         Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
         return Map.of("url", "/uploads/" + fileName);
-    }
-
-    @PostMapping("/trades/start")
-    public IntentView startTrade() { return store.startTrade(); }
-
-    @PostMapping("/trades/{intentId}/result")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void finishTrade(@PathVariable Long intentId, @Valid @RequestBody TradeResultRequest request) {
-        store.finishTrade(intentId, request);
-    }
-
-    @PostMapping("/intents/{intentId}/action")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void processIntent(@PathVariable Long intentId, @Valid @RequestBody IntentActionRequest request) {
-        store.processIntent(intentId, request.action());
     }
 
     @PostMapping("/products/current/delist")

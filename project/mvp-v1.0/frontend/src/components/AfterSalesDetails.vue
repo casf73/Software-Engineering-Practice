@@ -1,7 +1,12 @@
 <template>
   <article class="case">
-    <h3>售后 #{{ item.id }} · {{ item.productName }}</h3>
-    <p>订单 #{{ item.orderId }} · {{ item.customer }} · {{ supportStatuses[item.status] }}</p>
+    <div class="case-head">
+      <h3>售后 #{{ item.id }} · {{ item.productName }}</h3>
+      <el-tag size="small" :type="item.status === 'COMPLETED' ? 'success' : (item.status === 'CANCELLED' ? 'info' : 'warning')" effect="plain">
+        {{ supportStatuses[item.status] }}
+      </el-tag>
+    </div>
+    <p class="case-meta">订单 #{{ item.orderId }} · 客户：{{ item.customer }}</p>
     <p><strong>{{ item.title }}</strong></p>
     <p class="description">{{ item.description }}</p>
     <div class="evidence">
@@ -19,7 +24,9 @@ import { formatDateTime, formatPrice } from '../utils/format'
 defineProps({ item: { type: Object, required: true } })
 </script>
 <style scoped>
-.case { border: 1px solid var(--el-border-color-light); padding: 14px; margin: 10px 0; border-radius: 6px; overflow-wrap: anywhere; }
+.case { border: 1px solid var(--el-border-color-light); padding: 14px; margin: 10px 0; border-radius: 6px; overflow-wrap: anywhere; background: #fff; }
+.case-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.case-meta { color: var(--el-text-color-secondary); font-size: 13px; }
 .case h3, .case p { margin: 6px 0; }
 .description { white-space: pre-wrap; }
 .evidence { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -1,12 +1,19 @@
 <template>
   <section class="product-commerce">
     <div v-if="!studio" class="commerce-actions">
-      <el-button :disabled="busy || product.status !== 'ON_SALE' || product.stock < 1" @click="addToCart">加入购物车</el-button>
+      <el-button type="primary" :disabled="busy || product.status !== 'ON_SALE' || product.stock < 1" @click="addToCart">加入购物车</el-button>
       <el-button :disabled="busy" @click="favorite">收藏商品</el-button>
       <el-button v-if="settings?.artisanName" @click="artisanOpen = true">匠人主页</el-button>
-      <el-button v-if="settings?.customizable" type="primary"
+      <el-button v-if="settings?.customizable" type="primary" plain
         :disabled="product.status !== 'ON_SALE' || product.stock < 1"
         @click="router.push({ name: 'customization', query: { product: product.id } })">开始定制</el-button>
+    </div>
+    <div v-if="!studio && settings?.artisanName" class="artisan-card">
+      <div class="artisan-avatar" aria-hidden="true">{{ settings.artisanName.slice(0, 1) }}</div>
+      <div class="artisan-card-body">
+        <strong>匠人 {{ settings.artisanName }}</strong>
+        <p>{{ settings.artisanBio || '手工制作，定制内容确认后按序制作发货。' }}</p>
+      </div>
     </div>
     <el-alert v-if="!studio && settingsError && product.customizable" :title="settingsError" type="error" :closable="false" />
     <p v-if="studio && settingsLoading">正在加载定制设置…</p>
@@ -210,4 +217,9 @@ onMounted(async () => {
 .designer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
 @media (max-width: 680px) { .designer-layout { grid-template-columns: 1fr; } }
 .artisan-bio { white-space: pre-wrap; overflow-wrap: anywhere; }
+.artisan-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--el-border-color-light); border-radius: 6px; background: #fafbfd; }
+.artisan-avatar { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--el-color-primary-light-9); color: var(--el-color-primary); font-weight: 600; font-size: 15px; }
+.artisan-card-body { min-width: 0; }
+.artisan-card-body strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.artisan-card-body p { margin: 0; font-size: 13px; color: var(--el-text-color-secondary); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

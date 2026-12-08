@@ -6,7 +6,6 @@ import cn.codelyy.store.api.CommerceModels.*;
 import cn.codelyy.store.commerce.ShopOrder.Status;
 import cn.codelyy.store.commerce.ShoppingEntry.Kind;
 import cn.codelyy.store.domain.*;
-import cn.codelyy.store.repository.IntentRepository;
 import cn.codelyy.store.repository.ProductRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,7 +23,6 @@ import java.util.*;
 public class CommerceService {
     private final EntityManager db;
     private final ProductRepository products;
-    private final IntentRepository intents;
 
     private final ObjectMapper mapper;
     private static final CustomOptions DEFAULT_OPTIONS = new CustomOptions(
@@ -35,11 +33,10 @@ public class CommerceService {
                     new CustomChoice("森林绿", "forest")),
             true, "");
 
-    public CommerceService(EntityManager db, ProductRepository products, IntentRepository intents,
+    public CommerceService(EntityManager db, ProductRepository products,
                            ObjectMapper mapper) {
         this.db = db;
         this.products = products;
-        this.intents = intents;
         this.mapper = mapper;
     }
 
@@ -433,11 +430,6 @@ public class CommerceService {
         if (product.getStock() == 0) {
             product.setStatus(ProductStatus.DELISTED);
             product.setOrderSoldOut(true);
-            product.setActiveSlot(null);
-            for (var intent : intents.findByProductIdAndStatusOrderByQueueAtAscIdAsc(product.getId(), IntentStatus.WAITING)) {
-                intent.setStatus(IntentStatus.TRADE_FAILED);
-                intent.setPasscode(null);
-            }
         }
     }
 

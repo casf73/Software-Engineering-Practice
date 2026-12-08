@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客户管理 · 在线购物系统第六轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-商品浏览.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-商品浏览.html">商品</a><a class="nav-link" href="03-在线定制.html">在线定制</a><a class="nav-link" href="12-卖家概览.html">卖家工作台</a><a class="nav-link" href="17-卖家订单管理.html">订单管理</a><span class="nav-sep"></span><a class="nav-link" href="11-卖家登录.html">退出登录</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+<div class="seller-layout">
+  <aside class="sidebar">
+    <div class="sidebar__title">卖家后台</div>
+    <a class="menu-item" href="12-卖家概览.html">概览</a><a class="menu-item" href="13-商品管理.html">商品管理</a><a class="menu-item is-active" href="15-客户管理.html">客户管理</a><a class="menu-item" href="16-分类管理.html">分类管理</a><a class="menu-item" href="18-账号管理.html">账号管理</a>
+    <div class="sidebar__divider"></div>
+    <a class="menu-item" href="17-卖家订单管理.html">订单管理</a>
+  </aside>
+  <div class="seller-content">
+
+<div class="page-heading">
+  <div><h1>客户管理</h1><p class="page-desc">查看已注册客户基本信息，可跳转订单管理查看全店订单。</p></div>
+  
+</div>
+
+<div class="card">
+  <div class="card__body">
+    <form class="inline-form" onsubmit="return false">
+      <input class="input" placeholder="搜索用户名或电话" aria-label="搜索客户">
+      <button class="btn btn--primary" type="button">查询</button>
+      <button class="btn" type="button">重置</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>客户列表</h2><span class="muted small">共 2 位 · 第 1 页</span></div>
+  <div class="card__body card__body--flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>用户名</th><th>联系电话</th><th style="width:170px">注册时间</th><th style="width:120px">操作</th></tr></thead>
+        <tbody>
+          <tr class="is-selected"><td>mjw</td><td>138 0000 6021</td><td>2026-11-02 09:14</td><td><a class="btn btn--text" href="17-卖家订单管理.html">订单管理</a></td></tr>
+          <tr><td>zhouyuan</td><td>139 0000 3388</td><td>2026-11-05 20:31</td><td><a class="btn btn--text" href="17-卖家订单管理.html">订单管理</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="notice">仅展示已完成注册的客户，按用户名或联系电话搜索；不展示密码或密码哈希。</div>
+
+  </div>
+</div>
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>/seller/dashboard（客户管理）</code></span></div><div class="proto-nav"><a href="13-商品管理.html">← 上一页</a><a href="index.html">原型总览</a><a href="16-分类管理.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>
