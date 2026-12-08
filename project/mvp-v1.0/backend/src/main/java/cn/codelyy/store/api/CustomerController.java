@@ -1,9 +1,8 @@
 package cn.codelyy.store.api;
 import cn.codelyy.store.api.ApiModels.*;
-import cn.codelyy.store.service.*;
+import cn.codelyy.store.service.CustomerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +25,4 @@ public class CustomerController {
     @GetMapping("/session") public CustomerSessionView session(HttpServletRequest request){return customers.session(request);}
     @PostMapping("/logout") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(HttpServletRequest request){var session=request.getSession(false);if(session!=null)session.removeAttribute(CustomerService.SESSION_KEY);}
-
-
 }

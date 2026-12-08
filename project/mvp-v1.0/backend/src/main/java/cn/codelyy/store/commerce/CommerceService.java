@@ -430,7 +430,6 @@ public class CommerceService {
         if (product.getStock() == 0) {
             product.setStatus(ProductStatus.DELISTED);
             product.setOrderSoldOut(true);
-
         }
     }
 
@@ -468,7 +467,7 @@ public class CommerceService {
     }
 
     private Product lockProduct(Long id) {
-        // Cart queries may already have loaded a reference. Refresh under the product row lock used by checkout and payment.
+        // Cart queries may already have loaded a reference. Refresh under the same lock used by the intent flow.
         Product product = products.findLockedById(id).orElseThrow(() -> ApiException.notFound("商品不存在"));
         db.refresh(product, LockModeType.PESSIMISTIC_WRITE);
         return product;

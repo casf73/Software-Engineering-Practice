@@ -14,7 +14,7 @@
       <nav v-else class="header-nav" aria-label="主导航">
         <RouterLink to="/" class="nav-link">商品</RouterLink>
         <RouterLink to="/customization" class="nav-link">在线定制</RouterLink>
-        <RouterLink v-if="customerSession.customer" to="/customer/account" class="nav-link">个人资料 · {{ customerSession.customer.username }}</RouterLink>
+        <RouterLink v-if="customerSession.customer" to="/customer/account" class="nav-link">个人中心 · {{ customerSession.customer.username }}</RouterLink>
         <RouterLink v-else to="/customer/login" class="nav-link">客户登录 / 注册</RouterLink>
         <template v-if="customerSession.customer">
           <RouterLink to="/customer/cart" class="nav-link">购物车</RouterLink>

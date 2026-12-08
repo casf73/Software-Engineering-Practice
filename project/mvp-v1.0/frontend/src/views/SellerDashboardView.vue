@@ -7,39 +7,43 @@
       <div v-if="loading" class="loading-panel"><el-skeleton :rows="8" animated /></div>
       <template v-else>
         <div v-if="activeSection === 'overview'" class="dashboard-summary">
-          <AppCard class="summary-card"><span class="summary-label">当前商品</span><strong>{{ workbench.product ? workbench.product.name : '暂无商品' }}</strong><small>{{ workbench.product ? productLabel(workbench.product.status) : '发布后买家即可查看' }}</small></AppCard>
+          <AppCard class="summary-card"><span class="summary-label">当前商品</span><strong>{{ selectedProduct ? selectedProduct.name : '暂无商品' }}</strong><small>{{ selectedProduct ? productLabel(selectedProduct.status) : '发布后买家即可查看' }}</small></AppCard>
+          <AppCard class="summary-card"><span class="summary-label">商品总数</span><strong>{{ productTotal }}<small class="summary-unit"> 件</small></strong><small>支持多商品并行在售与管理</small></AppCard>
+          <AppCard class="summary-card"><span class="summary-label">当前库存</span><strong>{{ selectedProduct ? selectedProduct.stock : 0 }}<small class="summary-unit"> 件</small></strong><small>{{ selectedProduct ? '售罄后自动下架，补货可重新上架' : '请先发布或选择商品' }}</small></AppCard>
         </div>
         <el-card v-if="activeSection === 'overview'" shadow="never" class="overview-actions">
           <template #header>快捷操作</template>
           <el-button type="primary" @click="activeSection = 'product'">商品管理</el-button>
+          <el-button @click="router.push({ name: 'seller-orders' })">订单管理</el-button>
         </el-card>
 
       <SellerCustomers v-if="activeSection === 'customers'" />
       <SellerCategories v-if="activeSection === 'categories'" @changed="loadCategories" />
-       <el-alert v-if="activeSection === 'product' && !workbench.product" class="custom-hint" type="info" :closable="false" show-icon
+       <el-alert v-if="activeSection === 'product' && !selectedProduct" class="custom-hint" type="info" :closable="false" show-icon
               title="在线定制设置" description="在下方商品列表点「选择商品」，为该商品启用在线定制并配置买家可选择的模板、图案和配色。" />
       <AppCard v-if="['product', 'overview'].includes(activeSection)">
         <template #header><div class="section-title"><h2>商品列表</h2><el-button type="primary" @click="openProductDialog(true)">发布新商品</el-button></div></template>
         <form class="catalog-filters" @submit.prevent="productPage = 0; refresh()"><el-input v-model="productSearch" placeholder="搜索商品" maxlength="100" clearable/><el-button native-type="submit">搜索</el-button><el-button @click="productSearch = ''; productPage = 0; refresh()">重置</el-button></form>
-        <el-table :data="productRows" stripe><el-table-column prop="id" label="编号" width="80"/><el-table-column prop="name" label="商品" min-width="120"/><el-table-column prop="categoryName" label="分类"/><el-table-column prop="stock" label="库存" width="90"/><el-table-column label="状态"><template #default="s"><StatusBadge kind="product" :status="s.row.status" /></template></el-table-column><el-table-column label="操作"><template #default="s"><el-button link type="primary" :disabled="selectedProductId === s.row.id" @click="chooseProduct(s.row.id)">{{ selectedProductId === s.row.id ? '已选择' : '选择商品' }}</el-button></template></el-table-column></el-table>
+        <el-table :data="productRows" stripe><el-table-column prop="id" label="编号" width="80"/><el-table-column prop="name" label="商品" min-width="120"/><el-table-column prop="categoryName" label="分类"/><el-table-column prop="stock" label="库存" width="90"/><el-table-column label="状态" width="100"><template #default="s"><StatusBadge kind="product" :status="s.row.status" /></template></el-table-column><el-table-column label="在线定制" width="100"><template #default="s"><el-tag v-if="s.row.customizable" size="small" type="success" effect="plain">已启用</el-tag><span v-else class="muted-text">未启用</span></template></el-table-column><el-table-column label="操作"><template #default="s"><el-button link type="primary" :disabled="selectedProductId === s.row.id" @click="chooseProduct(s.row.id)">{{ selectedProductId === s.row.id ? '已选择' : '选择商品' }}</el-button></template></el-table-column></el-table>
         <div class="pager"><el-button :disabled="productPage === 0" @click="productPage--; refresh()">上一页</el-button><span>共 {{ productTotal }} 件 · 第 {{ productPage + 1 }} 页</span><el-button :disabled="(productPage + 1) * 20 >= productTotal" @click="productPage++; refresh()">下一页</el-button></div>
       </AppCard>
-      <AppCard v-if="activeSection === 'product' && workbench.product">
-        <SellerCustomization :key="workbench.product.id" :product-id="workbench.product.id" />
+      <AppCard v-if="activeSection === 'product' && selectedProduct">
+        <SellerCustomization :key="selectedProduct.id" :product-id="selectedProduct.id" />
       </AppCard>
       <AppCard v-if="activeSection === 'product'" class="seller-product-card">
         <template #header>
-          <div class="section-title"><h2>{{ workbench.product ? '选中商品' : '发布商品' }}</h2><StatusBadge v-if="workbench.product" kind="product" :status="workbench.product.status" /></div>
+          <div class="section-title"><h2>{{ selectedProduct ? '选中商品' : '发布商品' }}</h2><StatusBadge v-if="selectedProduct" kind="product" :status="selectedProduct.status" /></div>
         </template>
-        <div v-if="workbench.product" class="seller-product-content">
-          <ProductGallery class="seller-product-image" :images="workbench.product.images" :alt="workbench.product.name" />
-          <div class="seller-product-info"><div class="product-title-row"><h3>{{ workbench.product.name }}</h3><div class="product-price"><small>¥</small>{{ formatPrice(workbench.product.price) }}</div></div><p>库存：{{ workbench.product.stock }} · {{ workbench.product.categoryName || '未分类' }}</p><div class="rich-description" v-html="safeDescription(workbench.product.description)" /><small>发布时间：{{ formatDate(workbench.product.createdAt) }}</small></div>
-          <div class="seller-product-actions"><el-button v-if="workbench.product.status === 'DELISTED'" :disabled="workbench.product.stock <= 0" type="primary" @click="relistProduct">重新上架</el-button>
+        <div v-if="selectedProduct" class="seller-product-content">
+          <ProductGallery class="seller-product-image" :images="selectedProduct.images" :alt="selectedProduct.name" />
+          <div class="seller-product-info"><div class="product-title-row"><h3>{{ selectedProduct.name }}</h3><div class="product-price"><small>¥</small>{{ formatPrice(selectedProduct.price) }}</div></div><p>库存：{{ selectedProduct.stock }} · {{ selectedProduct.categoryName || '未分类' }}</p><div class="rich-description" v-html="safeDescription(selectedProduct.description)" /><small>发布时间：{{ formatDate(selectedProduct.createdAt) }}</small></div>
+          <div class="seller-product-actions">
+            <el-button v-if="selectedProduct.status === 'DELISTED'" :disabled="selectedProduct.stock <= 0" type="primary" @click="relistProduct">重新上架</el-button>
             <el-button @click="openProductDialog(false)">编辑商品</el-button>
-            <el-button v-if="workbench.product.status !== 'DELISTED'" type="danger" plain :disabled="workbench.product.status !== 'ON_SALE'" @click="delistDialogVisible = true">商品下架</el-button>
+            <el-button v-if="selectedProduct.status === 'ON_SALE'" type="danger" plain @click="delistDialogVisible = true">商品下架</el-button>
           </div>
         </div>
-        <div v-else class="publish-empty"><EmptyState title="暂无上架商品" description="支持同时发布多个商品，买家可加入购物车并结算。"><el-button type="primary" @click="openProductDialog(true)">发布商品</el-button></EmptyState></div>
+        <div v-else class="publish-empty"><EmptyState title="暂无上架商品" description="支持同时发布多个商品，上架后买家即可浏览并加入购物车下单。"><el-button type="primary" @click="openProductDialog(true)">发布商品</el-button></EmptyState></div>
       </AppCard>
 
       <AppCard v-if="activeSection === 'account'">
@@ -82,7 +86,7 @@
   </AppDialog>
 
   <AppDialog v-model="delistDialogVisible" title="确认商品下架" width="460px">
-    <p class="dialog-lead">下架后该商品停止销售；补充库存后可重新上架。</p>
+    <p class="dialog-lead">下架后买家将无法购买该商品。你之后可以随时补货并重新上架。</p>
     <template #footer><el-button @click="delistDialogVisible = false">暂不下架</el-button><el-button type="danger" :loading="delisting" @click="delistProduct">确认下架</el-button></template>
   </AppDialog>
 </template>
@@ -110,17 +114,18 @@ import { productLabel } from '../utils/status'
 const router = useRouter()
 const activeSection = defineModel('activeSection', { type: String, required: true })
 const sectionMeta = {
-  overview: { title: '概览', description: '查看当前商品与销售状态。' },
-  product: { title: '商品管理', description: '发布或编辑当前商品。' },
-  customers: { title: '客户管理', description: '查看注册客户资料。' },
+  overview: { title: '概览', description: '查看当前商品状态与管理快捷入口。' },
+  product: { title: '商品管理', description: '发布、编辑或上下架商品。' },
+  customers: { title: '客户管理', description: '查看注册客户基本信息。' },
   categories: { title: '分类管理', description: '维护一级和二级商品分类。' },
   account: { title: '账号管理', description: '修改卖家登录密码。' },
 }
 const productRows = ref([]), productTotal = ref(0), productPage = ref(0), productSearch = ref(''), selectedProductId = ref(null), editingProductId = ref(null)
+const selectedProduct = computed(() => productRows.value.find(x => x.id === selectedProductId.value) || null)
 const categories = ref([]), descriptionEditor = ref(), uploadingDescriptionImage = ref(false)
 const categoryOptions = computed(() => categories.value.filter(c => !c.parentId).flatMap(c => [{ ...c, label: c.name }, ...categories.value.filter(x => x.parentId === c.id).map(x => ({ ...x, label: c.name + ' / ' + x.name }))]))
 async function loadCategories() { try { categories.value = (await sellerApi.categories()).data } catch(e) { ElMessage.error(apiErrorMessage(e)) } }
-async function chooseProduct(id) { selectedProductId.value = id; await refresh() }
+function chooseProduct(id) { selectedProductId.value = id }
 async function relistProduct() { try { await sellerApi.relistProduct(selectedProductId.value); ElMessage.success('商品已上架'); await refresh() } catch(e) { ElMessage.error(apiErrorMessage(e)) } }
 async function insertDescriptionImage(index) {
   if(uploadingDescriptionImage.value)return
@@ -129,7 +134,6 @@ async function insertDescriptionImage(index) {
   catch(e) { ElMessage.error(apiErrorMessage(e)) } finally { uploadingDescriptionImage.value = false }
 }
 const loading = ref(true)
-const workbench = ref({ product: null })
 const productDialogVisible = ref(false)
 const delistDialogVisible = ref(false)
 const savingProduct = ref(false)
@@ -176,7 +180,6 @@ async function refresh() {
     const { data } = await sellerApi.products({ q: productSearch.value, page: productPage.value, size: 20 })
     productRows.value = data.items; productTotal.value = data.total
     if (!data.items.some(x => x.id === selectedProductId.value)) selectedProductId.value = data.items[0]?.id || null
-    workbench.value = { product: data.items.find(item => item.id === selectedProductId.value) || null }
   }
   catch (error) {
     if ([401, 403].includes(error.response?.status)) router.replace('/seller/login')
@@ -184,7 +187,7 @@ async function refresh() {
   } finally { loading.value = false }
 }
 function openProductDialog(create = false) {
-  const current = create ? null : workbench.value.product
+  const current = create ? null : selectedProduct.value
   editingProductId.value = current?.id || null
   loadCategories()
   Object.assign(productForm, { name: current?.name || '', price: current?.price ? String(current.price) : '', description: current?.description || '', stock: current?.stock ?? 1, categoryId: current?.categoryId || '' })

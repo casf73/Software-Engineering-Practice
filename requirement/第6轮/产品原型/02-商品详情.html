@@ -10,14 +10,14 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="01-商品浏览.html">在线购物系统</a>
-    <nav class="header-nav" aria-label="主导航"><a class="nav-link is-active" href="01-商品浏览.html">商品</a><a class="nav-link" href="03-在线定制.html">在线定制</a><a class="nav-link" href="04-购物车.html">购物车</a><a class="nav-link" href="05-收藏夹.html">收藏夹</a><a class="nav-link" href="07-我的订单.html">订单</a><span class="nav-sep"></span><a class="nav-link" href="11-卖家登录.html">卖家后台</a></nav>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link is-active" href="01-商品浏览.html">商品</a><a class="nav-link" href="03-在线定制.html">在线定制</a><a class="nav-link" href="21-收货地址管理.html">收货地址</a><a class="nav-link" href="04-购物车.html">购物车</a><a class="nav-link" href="05-收藏夹.html">收藏夹</a><a class="nav-link" href="07-我的订单.html">订单</a><span class="nav-sep"></span><a class="nav-link" href="11-卖家登录.html">卖家后台</a></nav>
   </div>
 </header>
 <main class="app-main">
   <div class="content-width">
 
 <div class="crumb"><a href="01-商品浏览.html">商品列表</a> / 木纹令牌</div>
-<div class="store-layout">
+<div style="max-width:820px;margin:0 auto">
   <div class="card">
     <div class="product-media">
       <svg viewBox="0 0 240 180" role="img" aria-label="木纹令牌"><rect width="240" height="180" fill="#faf8f4"/><rect x="58" y="32" width="124" height="116" rx="12" fill="#dcbd93"/><rect x="65" y="39" width="110" height="102" rx="9" fill="none" stroke="#b98f5f"/><circle cx="120" cy="76" r="14" fill="none" stroke="#8d6440" stroke-width="2"/><path d="M112 76h16M120 68v16" stroke="#8d6440" stroke-width="2"/><text x="120" y="115" text-anchor="middle" font-family="serif" font-size="15" fill="#7b5533">木纹令牌</text><text x="120" y="131" text-anchor="middle" font-size="8" letter-spacing="2" fill="#96714e">HANDMADE</text></svg>
@@ -32,10 +32,10 @@
       <p class="desc">手工打磨的木纹令牌，可自选模板、祝福文字与图案，由匠人核对方位后逐件制作。适合毕业、生日与周年纪念。</p>
       <div class="divider"></div>
       <div class="btn-row">
-        <button class="btn" type="button">加入购物车</button>
+        <a class="btn btn--primary" href="04-购物车.html">加入购物车</a>
         <button class="btn" type="button">收藏商品</button>
         <button class="btn" type="button" data-dialog-open="artisanDialog">匠人主页</button>
-        <a class="btn btn--primary" href="03-在线定制.html">开始定制</a>
+        <a class="btn" href="03-在线定制.html">开始定制</a>
       </div>
       <div class="artisan">
         <div class="artisan__avatar">刘</div>
@@ -46,11 +46,7 @@
       </div>
     </div>
   </div>
-
-  <div class="card"><div class="card__header"><h2>购买商品</h2></div><div class="card__body"><p class="muted small">登录客户账号后加入购物车，选择商品并核对收货地址后结算。</p><a class="btn btn--primary" href="04-购物车.html">加入购物车</a></div></div>
 </div>
-
-
 
 <div class="dialog-overlay" id="artisanDialog">
   <div class="dialog">

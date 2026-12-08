@@ -4,6 +4,7 @@ import cn.codelyy.store.repository.ProductRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,10 +18,10 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.io.IOException;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -41,7 +42,6 @@ class StoreFlowIntegrationTest {
 
     @BeforeEach
     void clearTestData() {
-
         products.deleteAll();
     }
 
@@ -94,14 +94,44 @@ class StoreFlowIntegrationTest {
         assertEquals(updatedName, changed.path("name").asText());
         assertEquals(updatedName, body(mvc.perform(get("/api/public/products/current"))
                 .andExpect(status().isOk()).andReturn()).path("name").asText());
-
     }
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #2-#10）")
+    @Test
+    @DisplayName("T03 买家提交、唯一口令码、FIFO、撤销、重排和作废（已停用）")
+    void queueAndIntentActions() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #6-#7、#11）")
+    @Test
+    @DisplayName("T04 开始交易只选队首，冻结期间等待者可撤销，交易者不可撤销（已停用）")
+    void tradeFreezeAndCancellation() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#10-#11）")
+    @Test
+    @DisplayName("T05 交易失败并作废（已停用）")
+    void failedTradeVoidsCurrentIntent() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #6-#7、#10-#11）")
+    @Test
+    @DisplayName("T06 交易失败并重排（已停用）")
+    void failedTradeRequeuesWithSameCode() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#10-#11）")
+    @Test
+    @DisplayName("T07 交易成功（已停用）")
+    void successfulTradeDelistsProduct() {}
 
+    @ParameterizedTest(name = "T08 {index} {0}")
+    @MethodSource("casesT08")
+    @DisplayName("T08 卖家主动下架并允许发布下一件")
+    void sellerDelistsProduct(Path instanceFile) throws Exception {
+        MockHttpSession session = login();
+        createProduct(session);
+        mvc.perform(post("/api/seller/products/current/delist").session(session))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/public/products/current")).andExpect(status().isNotFound());
+        assertEquals("ON_SALE", createProduct(session).path("status").asText());
+    }
 
     @ParameterizedTest(name = "T09 {index} {0}")
     @MethodSource("casesT09")
@@ -177,11 +207,6 @@ class StoreFlowIntegrationTest {
 
     private static Stream<Path> casesT01() { return fixturePaths("T01").limit(3); }
     private static Stream<Path> casesT02() { return fixturePaths("T02").limit(3); }
-    private static Stream<Path> casesT03() { return fixturePaths("T03").limit(3); }
-    private static Stream<Path> casesT04() { return fixturePaths("T04").limit(3); }
-    private static Stream<Path> casesT05() { return fixturePaths("T05").limit(3); }
-    private static Stream<Path> casesT06() { return fixturePaths("T06").limit(3); }
-    private static Stream<Path> casesT07() { return fixturePaths("T07").limit(3); }
     private static Stream<Path> casesT08() { return fixturePaths("T08").limit(3); }
     private static Stream<Path> casesT09() { return fixturePaths("T09").limit(3); }
     private static Stream<Path> casesT10() { return fixturePaths("T10").limit(3); }
@@ -207,7 +232,6 @@ class StoreFlowIntegrationTest {
         return mapper.readTree(Files.readString(path, StandardCharsets.UTF_8));
     }
 
-
     private MockHttpSession login() throws Exception {
         MvcResult result = mvc.perform(post("/api/seller/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"admin\",\"password\":\"123456\"}"))
@@ -229,18 +253,7 @@ class StoreFlowIntegrationTest {
         return "{\"name\":\"" + name + "\",\"price\":" + price + ",\"description\":\"测试描述\",\"images\":[]}";
     }
 
-
-
-
-
-
-
-
-
     private JsonNode body(MvcResult result) throws Exception {
         return mapper.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
-
-    private record BuyerRequest(String name, String phone) {}
-    private record TradeResult(boolean success, String disposition) {}
 }

@@ -1,6 +1,6 @@
 <template>
   <div class="content-width customer-auth-page">
-    <PageHeader :title="registering ? '客户注册' : '客户登录'" description="登录后可管理购物车、订单与收货地址。" />
+    <PageHeader :title="registering ? '客户注册' : '客户登录'" description="登录后可加入购物车、下单结算、管理收货地址与查看订单。" />
     <AppCard class="customer-auth-card">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
         <el-form-item label="用户名" prop="username"><el-input v-model="form.username" maxlength="32" autocomplete="username" placeholder="3～32 位文字、数字、下划线或短横线" /></el-form-item>

@@ -1,6 +1,11 @@
 <template>
   <AppCard>
-    <template #header><h2>注册客户</h2></template>
+    <template #header>
+      <div class="section-title">
+        <h2>注册客户</h2>
+        <el-button @click="router.push({ name: 'seller-orders' })">查看订单管理</el-button>
+      </div>
+    </template>
     <form class="catalog-filters" @submit.prevent="page = 0; loadCustomers()">
       <el-input v-model="query" maxlength="100" clearable placeholder="搜索用户名或联系电话" aria-label="搜索客户" />
       <el-button native-type="submit" type="primary" :loading="loading">搜索</el-button>

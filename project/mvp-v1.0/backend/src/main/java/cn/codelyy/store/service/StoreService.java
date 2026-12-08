@@ -30,8 +30,6 @@ public class StoreService {
                 .orElseThrow(() -> ApiException.notFound("当前没有在售商品"));
     }
 
-
-
     @Transactional
     public ProductView createProduct(ProductRequest request) {
         seller.findLockedById(1L).orElseThrow();
@@ -52,12 +50,13 @@ public class StoreService {
         return productView(product);
     }
 
-
-
     @Transactional
     public void delistCurrentProduct() { delistProduct(null); }
     @Transactional public void delistProduct(Long productId) {
         Product product = lockProduct(productId);
+        if (product.getStatus() != ProductStatus.ON_SALE) {
+            throw ApiException.conflict("只有在售商品可以主动下架");
+        }
         product.setStatus(ProductStatus.DELISTED);
     }
 
@@ -102,8 +101,6 @@ public class StoreService {
         return products.findLockedById(current.getId()).orElseThrow(() -> ApiException.notFound("当前商品不存在"));
     }
 
-
-
     private void applyProductRequest(Product product, ProductRequest request) {
         if (request.price().compareTo(BigDecimal.ZERO) <= 0) throw ApiException.badRequest("商品价格必须大于 0");
         product.setName(request.name().trim());
@@ -128,6 +125,4 @@ public class StoreService {
                         ? List.of() : Arrays.stream(product.getImageUrls().split(Pattern.quote("|"))).toList(),
                 product.getStatus(), product.getCreatedAt(), product.getStock(),product.getCategory()==null?null:product.getCategory().getId(),product.getCategory()==null?null:product.getCategory().getName(),product.getCategory()==null||product.getCategory().getParent()==null?null:product.getCategory().getParent().getId(),product.isCustomizable());
     }
-
-
 }
