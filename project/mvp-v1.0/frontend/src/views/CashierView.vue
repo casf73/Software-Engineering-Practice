@@ -30,7 +30,7 @@
         </AppCard>
 
         <AppCard v-if="pending" title="选择支付方式" class="cashier-card">
-          <template #actions><small class="muted">四选一</small></template>
+          <template #actions><small class="muted">四选一，不支持组合支付</small></template>
           <div class="payment-choices" role="radiogroup" aria-label="支付方式">
             <label v-for="(label, key) in channels" :key="key" class="payment-choice" :class="{ selected: channel === key }">
               <input v-model="channel" type="radio" name="payment-channel" :value="key" :disabled="loading || expired" />
@@ -66,10 +66,15 @@
         </AppCard>
         <el-alert v-else-if="order.status === 'CANCELLED'" class="cashier-card" title="订单已取消，无法继续支付" type="info" :closable="false" />
         <AppCard v-else-if="order.payment?.paidAt" title="支付结果" class="cashier-card">
-          <el-alert title="支付成功" type="success" :closable="false" show-icon />
-          <p>{{ channels[order.payment.channel] }} · 支付时间 {{ formatDateTime(order.payment.paidAt) }} · 流水号 {{ order.payment.reference }}</p>
-          <RouterLink :to="{ name: 'storefront' }">继续购物</RouterLink>
+          <el-result icon="success" title="支付成功"
+            :sub-title="`订单 #${order.id} · ${channels[order.payment.channel]} · ¥${formatPrice(order.total)} · 支付时间 ${formatDateTime(order.payment.paidAt)}`" />
+          <p class="muted" style="text-align:center;margin:0 0 16px">模拟支付流水：{{ order.payment.reference }}</p>
+          <div class="payment-actions" style="justify-content:center">
+            <el-button type="primary" @click="router.push({ name: 'customer-orders' })">查看订单</el-button>
+            <el-button @click="router.push({ name: 'storefront' })">继续购物</el-button>
+          </div>
         </AppCard>
+        <p class="cashier-notice">支付结果以渠道返回为准，退款严格原路退回原支付渠道；支付状态与订单状态保持一致。</p>
       </template>
     </div>
   </main>
@@ -135,6 +140,7 @@ watch(() => route.params.id, () => { order.value = null; update() }, { immediate
 .purchase-page { min-height: calc(100vh - 64px); background: #f3f6f9; }
 .purchase-content { padding-bottom: 28px; }
 .cashier-card { margin-top: 16px; }
+.cashier-notice { margin: 14px 0 0; font-size: 13px; color: var(--el-text-color-secondary); }
 .order-summary, .payment-choices, .card-examples { display: grid; gap: 16px; }
 .order-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 .order-summary dt, .muted, .payment-choice small { color: var(--el-text-color-secondary); }

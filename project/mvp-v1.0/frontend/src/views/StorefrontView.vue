@@ -4,8 +4,7 @@
       <PageHeader
         title="商品"
         description="浏览、搜索商品，加入购物车，或选择可定制商品设计专属礼品。"
-      >
-      </PageHeader>
+      />
 
       <form class="catalog-filters" @submit.prevent="submitSearch()">
         <div class="search-field" @focusin="openSearchHints" @focusout="closeSearchHintsOnExit"
@@ -80,7 +79,7 @@
       </nav>
       <div v-if="detailLoading" class="loading-panel"><el-skeleton :rows="6" animated /></div>
       <el-alert v-else-if="detailError" :title="detailError" type="error" :closable="false" show-icon />
-      <div v-else-if="product" class="store-layout">
+      <div v-else-if="product" class="product-detail-shell">
         <AppCard class="product-card">
           <ProductGallery :images="product.images" :alt="product.name">
             <template #overlay>
@@ -102,17 +101,15 @@
             <ProductCommerce :key="product.id" :product="product" />
           </div>
         </AppCard>
-
       </div>
     </template>
   </div>
-
 </template>
 
 <script setup>
 import ProductCommerce from "../components/ProductCommerce.vue"
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { customerSession, loadCustomerSession } from '../stores/customerSession'
 import { ElMessage } from 'element-plus'
 import AppCard from '../components/common/AppCard.vue'
@@ -127,8 +124,6 @@ import { formatPrice } from '../utils/format'
 import { productLabel } from '../utils/status'
 
 const route = useRoute()
-
-const router = useRouter()
 const product = ref(null)
 const showDetail = computed(() => route.query.product !== undefined)
 const detailLoading = ref(false)
@@ -217,6 +212,7 @@ function resetSearch() {
 
 const categoryOptions = computed(() => categories.value.filter(c => !c.parentId).flatMap(c => [{ ...c, label: c.name }, ...categories.value.filter(x => x.parentId === c.id).map(x => ({ ...x, label: c.name + ' / ' + x.name }))]))
 const loading = ref(true)
+
 async function loadProduct(recordSearch = false) {
   const version = ++catalogVersion
   const category = categoryId.value || undefined

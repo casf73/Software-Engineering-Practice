@@ -60,8 +60,6 @@ public class SellerController {
         session.removeAttribute(SellerAuthInterceptor.SESSION_KEY);
     }
 
-
-
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductView createProduct(@Valid @RequestBody ProductRequest request) {
@@ -90,8 +88,6 @@ public class SellerController {
         Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
         return Map.of("url", "/uploads/" + fileName);
     }
-
-
 
     @PostMapping("/products/current/delist")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -1,10 +1,15 @@
 <template>
   <div class="content-width customer-account-page">
-    <PageHeader title="个人资料" description="查看账号资料并管理收货地址。">
-      <template #actions><el-button @click="router.push({ name: 'customer-addresses' })">收货地址</el-button><el-button :loading="loading" @click="load">刷新</el-button><el-button @click="router.push('/')">继续浏览</el-button><el-button :loading="loggingOut" @click="logout">退出客户账号</el-button></template>
+    <PageHeader title="个人中心" description="查看个人资料，快捷管理收货地址与我的订单。">
+      <template #actions>
+        <el-button type="primary" @click="router.push({ name: 'customer-orders' })">我的订单</el-button>
+        <el-button @click="router.push({ name: 'customer-addresses' })">收货地址</el-button>
+        <el-button @click="router.push('/')">继续浏览</el-button>
+        <el-button :loading="loggingOut" @click="logout">退出客户账号</el-button>
+      </template>
     </PageHeader>
-    <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" />
     <AppCard v-if="customerSession.customer">
+      <template #header><h2>个人资料</h2></template>
       <dl class="customer-profile-list">
         <div><dt>用户名</dt><dd>{{ customerSession.customer.username }}</dd></div>
         <div><dt>联系电话</dt><dd>{{ customerSession.customer.phone }}</dd></div>
@@ -23,16 +28,13 @@ import { apiErrorMessage } from '../api/http'
 import { customerSession, loadCustomerSession, clearCustomerSession } from '../stores/customerSession'
 
 const router = useRouter()
-const loading = ref(false), loggingOut = ref(false), loadError = ref('')
+const loggingOut = ref(false)
 async function load() {
-  if (loading.value) return
-  loading.value = true; loadError.value = ''
   try {
-    if (!await loadCustomerSession(true)) { router.replace('/customer/login'); return }
+    if (!await loadCustomerSession(true)) router.replace('/customer/login')
   } catch (error) {
     if (error.response?.status === 401) { clearCustomerSession(); router.replace('/customer/login') }
-    else loadError.value = apiErrorMessage(error, '资料加载失败，请重试')
-  } finally { loading.value = false }
+  }
 }
 async function logout() {
   if (loggingOut.value) return

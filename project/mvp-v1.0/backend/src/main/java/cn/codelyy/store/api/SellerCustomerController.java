@@ -12,6 +12,4 @@ public class SellerCustomerController {
     public PageView<CustomerView> list(@RequestParam(defaultValue="") @Size(max=100) String q,
         @RequestParam(defaultValue="0") @Min(0) @Max(1000000) int page,@RequestParam(defaultValue="20") @Min(1) @Max(100) int size){return customers.list(q,page,size);}
     @GetMapping("/{id}") public CustomerView detail(@PathVariable Long id){return customers.customer(id);}
-
-
 }

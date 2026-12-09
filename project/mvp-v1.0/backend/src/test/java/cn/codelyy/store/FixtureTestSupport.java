@@ -34,6 +34,10 @@ abstract class FixtureTestSupport {
   categories.deleteAll();
   SellerAccount account=accounts.findById(1L).orElseThrow();account.setPasswordHash(INITIAL_HASH);account.setSessionVersion(account.getSessionVersion()+1);accounts.saveAndFlush(account);
  }
+ private static final Pattern RETIRED_PATTERN=Pattern.compile("/intents|/freeze|/unfreeze|/workbench|/trades/|/customer/orders|/customers/[^\"/]+/orders|SEED_LEGACY_INTENT|defaultLocation|meetingLocation|IN_TRADE|MANUALLY_FROZEN");
+ static boolean isRetiredFixture(Path file) throws Exception {
+  return RETIRED_PATTERN.matcher(Files.readString(file,StandardCharsets.UTF_8)).find();
+ }
  static Stream<Path> fixtures(int round) throws Exception {
   String name=round==1?"验收测试数据":round==2?"第二轮验收测试数据":"第三轮验收测试数据";
   Path dir=Path.of("").toAbsolutePath();
@@ -41,6 +45,7 @@ abstract class FixtureTestSupport {
    if(Files.isDirectory(data)){
     ObjectMapper reader=new ObjectMapper();List<Path> files=new ArrayList<>();
     try(var walk=Files.walk(data)){for(Path p:walk.filter(p->p.getFileName().toString().equals("instance.json")).sorted().toList()){
+     if(isRetiredFixture(p))continue;
      JsonNode node=reader.readTree(Files.readString(p,StandardCharsets.UTF_8));
      if(RetirementScope.isActive(p) && node.path("steps").isArray()&&!node.path("steps").isEmpty()&&node.path("steps").get(0).isObject())files.add(p);
     }}

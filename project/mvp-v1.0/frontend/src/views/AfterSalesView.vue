@@ -2,7 +2,7 @@
   <section :class="{ 'content-width': !seller }">
     <PageHeader :title="seller ? '售后管理' : '订单售后'"
       :description="seller ? '受理后与客户线下协商；退货或换货须先确认收到包裹。' : '一次为一件商品申请。提交后不能修改或撤销。'">
-      <template #actions><RouterLink :to="seller ? '/seller/shop-orders' : '/customer/shop-orders'">返回订单</RouterLink></template>
+      <template #actions><el-button @click="router.push(seller ? '/seller/shop-orders' : '/customer/shop-orders')">返回订单</el-button></template>
     </PageHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <p v-if="loading">正在加载…</p>
@@ -43,6 +43,7 @@
       <span>第 {{ page + 1 }} 页</span>
       <el-button :disabled="busy || loading || (page + 1) * 10 >= total" @click="load(page + 1)">下一页</el-button>
     </div>
+    <p class="support-notice">{{ seller ? '不设商家响应时限，也没有超时自动同意；退款金额按单件原价计算不可调整。' : '提交后由商家线下协商处理，结果可能为仅退款、退货退款或换货；不设签收后时限或超时自动同意。' }}</p>
   </section>
 </template>
 <script setup>
@@ -164,4 +165,5 @@ watch(() => [props.seller, route.params.id], () => {
 <style scoped>
 .support-form { max-width: 640px; margin: 16px 0; }
 .case-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.support-notice { margin: 16px 0 0; font-size: 13px; color: var(--el-text-color-secondary); }
 </style>

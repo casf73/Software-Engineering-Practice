@@ -8,6 +8,7 @@ import cn.codelyy.store.service.SellerCredentialService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -38,7 +39,6 @@ class IterationTwoIntegrationTest {
 
     @BeforeEach
     void reset() {
-
         products.deleteAll();
         SellerAccount account = accounts.findById(1L).orElseThrow();
         account.setPasswordHash(PasswordHasher.hash("123456"));
@@ -46,11 +46,32 @@ class IterationTwoIntegrationTest {
         accounts.saveAndFlush(account);
     }
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #4）")
+    @Test
+    void contactUpdateKeepsCodeAndQueueTimes() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #4、#11-#12）")
+    @Test
+    void waitingBuyerCanEditDuringBothKindsOfFreezeButActiveBuyerCannot() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #3-#5）")
+    @Test
+    void invalidOrCancelledCodesAndInvalidContactAreRejected() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #12、#17）")
+    @Test
+    void manualFreezePreservesQueueAndEnforcesAllBoundaries() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #11-#12）")
+    @Test
+    void tradeFreezeCannotBeManuallyUnlocked() {}
 
+    @Test
+    void sellerEndpointsRequireLogin() throws Exception {
+        mvc.perform(put("/api/seller/password").contentType(MediaType.APPLICATION_JSON)
+                .content(password("123456", "new-password"))).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/seller/products")).andExpect(status().isUnauthorized());
+    }
 
     @Test
     void passwordChangeChecksCurrentPasswordAndMinimumLength() throws Exception {
@@ -103,13 +124,6 @@ class IterationTwoIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         return (MockHttpSession) result.getRequest().getSession(false);
     }
-    private void createProduct(MockHttpSession seller) throws Exception {
-        mvc.perform(post("/api/seller/products").session(seller).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"测试商品\",\"price\":88}")).andExpect(status().isCreated());
-    }
-
-
-
     private String password(String old, String next) throws Exception {
         return mapper.writeValueAsString(Map.of("currentPassword", old, "newPassword", next));
     }

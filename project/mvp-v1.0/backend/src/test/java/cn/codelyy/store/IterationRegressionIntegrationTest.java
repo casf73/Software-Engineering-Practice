@@ -1,6 +1,5 @@
 package cn.codelyy.store;
 
-import cn.codelyy.store.domain.*;
 import cn.codelyy.store.repository.*;
 import cn.codelyy.store.service.PasswordHasher;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -8,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -27,9 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 /**
- * 前四轮跨轮交叉点回归测试。
- * 用例编号与 tests/在线购物系统前四轮回归测试用例.md 中的 RG-01～RG-28 一一对应。
- * 测试通过 HTTP 接口驱动，页面展示类断言以接口返回字段为准。
+ * 前四轮跨轮交叉点回归测试（V6.0功能退役后，意向/口令码/队列/冻结相关用例标注 @Disabled 保留可追溯性）。
  */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:acceptance-regression;DB_CLOSE_DELAY=-1",
@@ -73,41 +71,41 @@ class IterationRegressionIntegrationTest {
         jdbc.update("delete from shopping_entries");
     }
 
-    // ---------------------------------------------------------------- RG-01
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #4、#6、#9）")
+    @Test void rg01_updateContactKeepsPasscodePositionAndSnapshot() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #4-#5、#12）")
+    @Test void rg02_frozenQueueAllowsContactAndCancel() {}
 
-    // ---------------------------------------------------------------- RG-02
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #4-#7、#11）")
+    @Test void rg03_inTradeBuyerCannotEditOrCancelButWaitingBuyerCan() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #6-#7、#10）")
+    @Test void rg04_voidAndRequeueHaveDifferentTokenAndQueueResults() {}
 
-    // ---------------------------------------------------------------- RG-03
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #3、#6、#8）")
+    @Test void rg05_multiProductQueuesAreIsolatedOnDelist() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#10-#11）")
+    @Test void rg06_successWithRemainingStockKeepsProductOnSale() {}
 
-    // ---------------------------------------------------------------- RG-04
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#10-#11）")
+    @Test void rg07_lastItemSuccessDelistsAndFailsOtherWaitingIntents() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #2-#3、#6、#9）")
+    @Test void rg08_legacyGuestIntentIsNotClaimedByCustomerAccount() {}
 
-    // ---------------------------------------------------------------- RG-05
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #9、#13、#18）")
+    @Test void rg09_customerIntentOwnershipAndSellerQuery() {}
 
-
-    // ---------------------------------------------------------------- RG-06
-
-
-    // ---------------------------------------------------------------- RG-07
-
-
-    // ---------------------------------------------------------------- RG-08
-
-
-    // ---------------------------------------------------------------- RG-09
-
-
-    // ---------------------------------------------------------------- RG-10
-
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #9、#18）")
+    @Test void rg10_intentSnapshotSurvivesProductRenameAndRepricing() {}
 
     // ---------------------------------------------------------------- RG-11
 
     @Test
     void rg11_sellerPasswordChangeOnlyInvalidatesSellerSession() throws Exception {
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         assertEquals(204, call("PUT", "/api/seller/password",
                 body().put("currentPassword", "123456").put("newPassword", "AdminNew123"),
                 seller, 204).rawStatus());
@@ -121,8 +119,8 @@ class IterationRegressionIntegrationTest {
                 body().put("username", "admin").put("password", "AdminNew123"), null, 200).rawStatus());
     }
 
-    // ---------------------------------------------------------------- RG-12
-
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #11-#12）")
+    @Test void rg12_frozenAndInTradeProductsRemainVisibleButRejectNewIntents() {}
 
     // ---------------------------------------------------------------- RG-13
 
@@ -132,7 +130,7 @@ class IterationRegressionIntegrationTest {
         assertEquals(200, call("POST", "/api/seller/login",
                 body().put("username", "admin").put("password", "123456"), shared, 200).rawStatus());
         assertEquals(201, call("POST", "/api/customer/register",
-                registerBody("regbuyer01", "13800000001", "学校南门"), shared, 201).rawStatus());
+                registerBody("regbuyer01", "13800000001"), shared, 201).rawStatus());
 
         assertEquals(204, call("POST", "/api/customer/logout", null, shared, 204).rawStatus());
         assertEquals(true, call("GET", "/api/seller/session", null, shared, 200).body().get("authenticated").asBoolean());
@@ -151,7 +149,7 @@ class IterationRegressionIntegrationTest {
     void rg14_overStockFailsWholeCheckoutWithoutSideEffects() throws Exception {
         long wood = createProduct("手工木牌", "20.00", 3);
         long bookmark = createProduct("手绘书签", "12.00", 1);
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         long address = addAddress(a);
         setCart(a, wood, 4);
         setCart(a, bookmark, 1);
@@ -176,6 +174,37 @@ class IterationRegressionIntegrationTest {
 
     // ---------------------------------------------------------------- RG-15
 
+    @Test
+    void rg15_stockDeductsAtPaymentAndCancellationRestoresOnce() throws Exception {
+        long product = createProduct("手绘书签", "12.00", 1);
+        Client buyer = register("regbuyer01", "13800000001");
+        long address = addAddress(buyer);
+        setCart(buyer, product, 1);
+        JsonNode order = call("POST", "/api/customer/checkout",
+                checkoutBody("reg-K-15", address, "WECHAT", product), buyer.session(), 201).body();
+        long orderId = order.get("id").asLong();
+        assertEquals("PENDING_PAYMENT", order.get("status").asText());
+        assertEquals(1, productDetail(product).get("stock").asInt());
+
+        JsonNode paid = pay(buyer, orderId, "SUCCESS");
+        assertEquals("PAID", paid.get("status").asText());
+        JsonNode sold = sellerProduct(product);
+        assertEquals(0, sold.get("stock").asInt());
+        assertEquals("DELISTED", sold.get("status").asText());
+
+        JsonNode cancelled = call("POST", "/api/customer/shop-orders/" + orderId + "/cancel",
+                null, buyer.session(), 200).body();
+        assertEquals("CANCELLED", cancelled.get("status").asText());
+        assertEquals(1, sellerProduct(product).get("stock").asInt());
+        assertEquals("ON_SALE", productDetail(product).get("status").asText());
+        assertDecimal("12.00", cancelled.get("payment").get("refundedAmount"));
+
+        JsonNode repeated = call("POST", "/api/customer/shop-orders/" + orderId + "/cancel",
+                null, buyer.session(), 200).body();
+        assertEquals("CANCELLED", repeated.get("status").asText());
+        assertEquals(1, sellerProduct(product).get("stock").asInt());
+        assertDecimal("12.00", repeated.get("payment").get("refundedAmount"));
+    }
 
     // ---------------------------------------------------------------- RG-16
 
@@ -183,7 +212,7 @@ class IterationRegressionIntegrationTest {
     void rg16_checkoutIdempotencyAndSingleStockDeduction() throws Exception {
         long wood = createProduct("手工木牌", "20.00", 3);
         long bookmark = createProduct("手绘书签", "12.00", 2);
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         long address = addAddress(a);
         setCart(a, wood, 1);
 
@@ -215,7 +244,7 @@ class IterationRegressionIntegrationTest {
     void rg17_multiLineCancelRestoresOriginalQuantitiesOnlyOnce() throws Exception {
         long wood = createProduct("手工木牌", "20.00", 3);
         long bookmark = createProduct("手绘书签", "12.00", 2);
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         long address = addAddress(a);
         setCart(a, wood, 2);
         setCart(a, bookmark, 1);
@@ -246,7 +275,7 @@ class IterationRegressionIntegrationTest {
     @Test
     void rg18_delistedProductRemainsInCartAndFavoritesButCannotCheckout() throws Exception {
         long product = createProduct("手工木牌", "20.00", 3);
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         long address = addAddress(a);
         setFavorite(a, product);
         setCart(a, product, 1);
@@ -287,7 +316,7 @@ class IterationRegressionIntegrationTest {
         assertTrue(detail.get("description").asText().contains("<ul>"));
         assertTrue(detail.get("description").asText().contains("列表"));
 
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         setCart(a, product, 1);
         setFavorite(a, product);
         assertEquals("/uploads/a1.png", call("GET", "/api/customer/cart", null, a.session(), 200)
@@ -304,25 +333,41 @@ class IterationRegressionIntegrationTest {
 
     // ---------------------------------------------------------------- RG-20
 
+    @Test
+    void rg20_cartUsesCurrentPriceAndOrderSnapshotsUnitPrice() throws Exception {
+        long product = createProduct("手工木牌", "20.00", 3);
+        Client a = register("regbuyer01", "13800000001");
+        long address = addAddress(a);
+        setCart(a, product, 1);
+        call("PUT", "/api/seller/products/" + product,
+                body().put("name", "手工木牌").put("price", new BigDecimal("25.00")), seller, 200);
 
-    // ---------------------------------------------------------------- RG-21
+        JsonNode cart = call("GET", "/api/customer/cart", null, a.session(), 200).body();
+        assertDecimal("25.00", cart.get(0).get("price"));
+        JsonNode order = call("POST", "/api/customer/checkout",
+                checkoutBody("reg-K-20", address, "CREDIT_CARD", product), a.session(), 201).body();
+        assertDecimal("25.00", order.get("total"));
+        assertDecimal("25.00", order.get("items").get(0).get("unitPrice"));
+    }
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #23）")
+    @Test void rg21_orderPurchasingLastItemEndsWaitingIntentQueue() {}
 
-    // ---------------------------------------------------------------- RG-22
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#22）")
+    @Test void rg22_intentSuccessReducesStockAndCartCheckoutRevalidates() {}
 
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #23）")
+    @Test void rg23_orderCancelRestoresStockButDoesNotReviveFailedIntent() {}
 
-    // ---------------------------------------------------------------- RG-23
-
-
-    // ---------------------------------------------------------------- RG-24
-
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #12、#17）")
+    @Test void rg24_frozenProductBlocksNewCartAddsAndCheckoutUntilUnfrozen() {}
 
     // ---------------------------------------------------------------- RG-25
 
     @Test
     void rg25_oldSellerSessionCannotAdvanceOrCancelOrderAfterPasswordChange() throws Exception {
         long product = createProduct("手工木牌", "20.00", 2);
-        Client a = register("regbuyer01", "13800000001", "学校南门");
+        Client a = register("regbuyer01", "13800000001");
         long address = addAddress(a);
         setCart(a, product, 1);
         JsonNode order = call("POST", "/api/customer/checkout",
@@ -347,12 +392,80 @@ class IterationRegressionIntegrationTest {
 
     // ---------------------------------------------------------------- RG-26
 
+    @Test
+    void rg26_endToEndOrderFulfillmentAndCancellationFlow() throws Exception {
+        long wood = createProduct("手工木牌", "20.00", 3);
+        long bookmark = createProduct("手绘书签", "12.00", 2);
+        long cup = createProduct("陶瓷杯", "30.00", 5);
+        Client b = register("regbuyer02", "13800000002");
+
+        long address = addAddress(b);
+        setCart(b, wood, 1);
+        setCart(b, bookmark, 1);
+        JsonNode order = call("POST", "/api/customer/checkout",
+                checkoutBody("reg-K-26", address, "ALIPAY", wood, bookmark), b.session(), 201).body();
+        long orderId = order.get("id").asLong();
+        pay(b, orderId, "SUCCESS");
+        call("PUT", "/api/seller/shop-orders/" + orderId + "/status",
+                body().put("status", "CONFIRMED"), seller, 200);
+        call("PUT", "/api/seller/shop-orders/" + orderId + "/status",
+                body().put("status", "PREPARED"), seller, 200);
+        call("PUT", "/api/seller/shop-orders/" + orderId + "/shipment",
+                body().put("carrier", "SF").put("trackingNumber", "SF1234567890"), seller, 200);
+        JsonNode completed = call("PUT", "/api/seller/shop-orders/" + orderId + "/status",
+                body().put("status", "COMPLETED"), seller, 200).body();
+        assertEquals("COMPLETED", completed.get("status").asText());
+
+        setCart(b, cup, 1);
+        JsonNode secondOrder = call("POST", "/api/customer/checkout",
+                checkoutBody("reg-K-26b", address, "WECHAT", cup), b.session(), 201).body();
+        long secondId = secondOrder.get("id").asLong();
+        pay(b, secondId, "SUCCESS");
+        assertEquals(4, productDetail(cup).get("stock").asInt());
+        JsonNode cancelled = call("POST", "/api/customer/shop-orders/" + secondId + "/cancel",
+                null, b.session(), 200).body();
+        assertEquals("CANCELLED", cancelled.get("status").asText());
+        assertEquals(5, productDetail(cup).get("stock").asInt());
+
+        assertEquals(2, productDetail(wood).get("stock").asInt());
+        assertEquals(1, productDetail(bookmark).get("stock").asInt());
+    }
 
     // ---------------------------------------------------------------- RG-27
 
+    @Test
+    void rg27_twoCustomersCannotSeeEachOthersData() throws Exception {
+        long bookmark = createProduct("手绘书签", "12.00", 2);
+        long cup = createProduct("陶瓷杯", "30.00", 5);
+        Client a = register("regbuyer01", "13800000001");
+        Client b = register("regbuyer02", "13800000002");
+        long address = addAddress(a);
+        setCart(a, bookmark, 1);
+        setFavorite(a, cup);
+        JsonNode order = call("POST", "/api/customer/checkout",
+                checkoutBody("reg-K-27", address, "ALIPAY", bookmark), a.session(), 201).body();
+        long orderId = order.get("id").asLong();
 
-    // ---------------------------------------------------------------- RG-28
+        assertEquals(1, call("GET", "/api/customer/shop-orders?page=0&size=20",
+                null, a.session(), 200).body().get("total").asInt());
+        assertEquals(0, call("GET", "/api/customer/cart", null, a.session(), 200).body().size());
+        assertEquals(1, call("GET", "/api/customer/favorites", null, a.session(), 200).body().size());
 
+        assertEquals(0, call("GET", "/api/customer/shop-orders?page=0&size=20",
+                null, b.session(), 200).body().get("total").asInt());
+        assertEquals(0, call("GET", "/api/customer/cart", null, b.session(), 200).body().size());
+        assertEquals(0, call("GET", "/api/customer/favorites", null, b.session(), 200).body().size());
+        assertEquals(404, call("GET", "/api/customer/shop-orders/" + orderId,
+                null, b.session(), 404).rawStatus());
+
+        ApiResponse search = call("GET", "/api/seller/customers?q=regbuyer01&page=0&size=20",
+                null, seller, 200);
+        assertEquals(1, search.body().get("total").asInt());
+        assertFalse(search.rawBody().contains("passwordHash"));
+    }
+
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #2-#3、#20）")
+    @Test void rg28_legacyDataWorksAlongsideNewFeatures() {}
 
     // ---------------------------------------------------------------- helpers
 
@@ -386,15 +499,14 @@ class IterationRegressionIntegrationTest {
                 body().put("username", "admin").put("password", password), session, 200).session();
     }
 
-    private Client register(String username, String phone, String location) throws Exception {
+    private Client register(String username, String phone) throws Exception {
         ApiResponse response = call("POST", "/api/customer/register",
-                registerBody(username, phone, location), null, 201);
+                registerBody(username, phone), null, 201);
         return new Client(response.body().get("customer").get("id").asLong(), response.session());
     }
 
-    private ObjectNode registerBody(String username, String phone, String location) {
-        return body().put("username", username).put("password", PASSWORD)
-                .put("phone", phone);
+    private ObjectNode registerBody(String username, String phone) {
+        return body().put("username", username).put("password", PASSWORD).put("phone", phone);
     }
 
     private long createProduct(String name, String price, int stock) throws Exception {
@@ -413,12 +525,6 @@ class IterationRegressionIntegrationTest {
         return call("POST", "/api/seller/products", payload, seller, 201).body().get("id").asLong();
     }
 
-    private long createCategory(String name, Long parentId) throws Exception {
-        ObjectNode payload = body().put("name", name);
-        if (parentId != null) payload.put("parentId", parentId);
-        return call("POST", "/api/seller/categories", payload, seller, 201).body().get("id").asLong();
-    }
-
     private long addAddress(Client client) throws Exception {
         ObjectNode payload = body().put("recipient", "客户").put("phone", "13800000001")
                 .put("region", "浙江省杭州市").put("detail", "学府路 10 号").put("primary", true);
@@ -433,14 +539,6 @@ class IterationRegressionIntegrationTest {
         call("PUT", "/api/customer/favorites/" + product, null, client.session(), 204);
     }
 
-
-
-
-
-
-
-
-
     private JsonNode productDetail(long product) throws Exception {
         return call("GET", "/api/public/products/" + product, null, null, 200).body();
     }
@@ -450,14 +548,6 @@ class IterationRegressionIntegrationTest {
         for (JsonNode item : page.get("items")) if (item.get("id").asLong() == product) return item;
         fail("卖家商品列表中没有商品 " + product);
         return null;
-    }
-
-    private JsonNode publicCatalog(String query) throws Exception {
-        MvcResult result = mvc.perform(get("/api/public/products")
-                .param("q", query).param("page", "0").param("size", "50")).andReturn();
-        assertEquals(200, result.getResponse().getStatus(),
-                () -> "商品列表返回 " + result.getResponse().getStatus());
-        return json.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
 
     private ObjectNode checkoutBody(String requestId, long addressId, String channel, long... productIds) {
@@ -477,11 +567,6 @@ class IterationRegressionIntegrationTest {
     private static void assertDecimal(String expected, JsonNode actual) {
         assertEquals(0, new BigDecimal(expected).compareTo(actual.decimalValue()),
                 () -> "金额应为 " + expected + "，实际 " + actual.asText());
-    }
-
-    private static boolean containsId(JsonNode page, long id) {
-        for (JsonNode item : page.get("items")) if (item.get("id").asLong() == id) return true;
-        return false;
     }
 
     private static int quantityOf(JsonNode cart, long productId) {
