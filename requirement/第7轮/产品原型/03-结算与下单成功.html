@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>结算与下单成功 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link is-active" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>结算与下单成功</h1><p class="page-desc">智能体创建结算会话，确认行项与金额后完成下单。订单落在本商城数据库，状态为待支付；收货地址与支付回 Web 端补齐。</p></div>
+  <div class="heading-actions"><a class="btn" href="02-加购与价格估算.html">返回购物车</a></div>
+</div>
+
+<div class="stage-list" style="margin-bottom:16px">
+  <span class="stage is-done"><span class="stage__no">1</span>商品可发现</span>
+  <span class="stage is-done"><span class="stage__no">2</span>购物车</span>
+  <span class="stage is-current"><span class="stage__no">3</span>结算下单</span>
+  <span class="stage is-todo"><span class="stage__no">4</span>商家智能体</span>
+</div>
+
+<div class="steps">
+  <span class="step is-done">创建结算会话</span>
+  <span class="step is-done">确认行项与金额</span>
+  <span class="step is-current">完成下单</span>
+  <span class="step">回商城补地址并支付</span>
+</div>
+
+<div class="agent-layout">
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>结算会话 cs_20261214_0007</h2><span class="tag tag--warning">in_progress</span></div>
+      <div class="card__body">
+        <dl class="dl">
+          <div><dt>买家</dt><dd>小麻 · mjw@example.com</dd></div>
+          <div><dt>币种</dt><dd>CNY</dd></div>
+          <div><dt>收货地址</dt><dd class="muted">未提供（下单后回商城补齐）</dd></div>
+        </dl>
+
+        <div class="table-wrap" style="margin-top:16px">
+          <table class="table table--compact">
+            <thead><tr><th>商品</th><th class="num">单价</th><th class="is-center">数量</th><th class="num">行合计</th></tr></thead>
+            <tbody>
+              <tr><td>手作木牌 · 榉木</td><td class="num">¥68.00</td><td class="is-center">1</td><td class="num">¥68.00</td></tr>
+              <tr><td>手作书签 · 胡桃木</td><td class="num">¥18.00</td><td class="is-center">1</td><td class="num">¥18.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="amount-line">
+          <span class="muted">应付合计 · 权威金额</span>
+          <span class="price">¥86.00</span>
+        </div>
+
+        <div class="btn-row" style="margin-top:6px">
+          <a class="btn btn--primary btn--lg" href="#order-created">完成下单</a>
+          <a class="btn" href="02-加购与价格估算.html">修改商品</a>
+        </div>
+        <p class="inline-note" style="margin-top:10px">完成下单会校验并扣减库存，成功后生成订单；同一 <code>Idempotency-Key</code> 重复提交不会重复下单。</p>
+      </div>
+    </div>
+
+    <div class="card" id="order-created">
+      <div class="card__header"><h2>下单结果</h2><span class="tag tag--success">completed</span></div>
+      <div class="card__body">
+        <div class="result-panel" style="padding:8px 0 20px">
+          <div class="result-panel__icon is-success">✓</div>
+          <h2>订单已生成</h2>
+          <p>订单已写入本商城，状态为待支付。买家需回商城补全收货地址后完成支付。</p>
+        </div>
+
+        <dl class="dl">
+          <div><dt>订单号</dt><dd><strong>ORD-2026-0041</strong></dd></div>
+          <div><dt>结算会话</dt><dd>cs_20261214_0007</dd></div>
+          <div><dt>订单状态</dt><dd><span class="tag tag--warning">待支付</span></dd></div>
+          <div><dt>来源</dt><dd><span class="tag tag--info">智能体</span></dd></div>
+          <div><dt>木牌库存</dt><dd>12 → 11（已扣减）</dd></div>
+          <div><dt>支付时限</dt><dd>24 小时内，超时自动取消并回补库存</dd></div>
+        </dl>
+
+        <div class="alert alert--info" style="margin:16px 0 0">
+          <i class="alert__icon">i</i>
+          <div><strong>permalink_url</strong><br><code>https://shop.example.com/customer/shop-orders/41</code><br>买家在此页补地址、支付、查看物流与发起售后。</div>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px">
+          <a class="btn btn--primary" href="05-补全地址与接管支付.html">去商城补地址并支付</a>
+          <a class="btn" href="04-我的订单.html">查看我的订单</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>本轮接口调用</h2></div>
+      <div class="card__body card__body--flush">
+        <div class="trace">
+          <div class="trace__item">
+            <span class="trace__no">1</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/checkout_sessions</span><span class="trace__status">201</span></div>
+              <div class="trace__meta">创建会话 · 102 ms · status: in_progress</div>
+            </div>
+          </div>
+          <div class="trace__item">
+            <span class="trace__no">2</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/checkout_sessions/cs_20261214_0007</span><span class="trace__status">200</span></div>
+              <div class="trace__meta">更新行项 · 74 ms · 返回权威状态</div>
+            </div>
+          </div>
+          <div class="trace__item">
+            <span class="trace__no">3</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/checkout_sessions/cs_20261214_0007/complete</span><span class="trace__status">200</span></div>
+              <div class="trace__meta">校验并扣减库存 · 生成订单 · 186 ms</div>
+            </div>
+          </div>
+          <div class="trace__item">
+            <span class="trace__no">4</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/checkout_sessions/cs_20261214_0007/complete</span><span class="trace__status trace__status--warn">200</span></div>
+              <div class="trace__meta">重复提交同一 Idempotency-Key · 带 Idempotent-Replayed: true，未重复下单</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>complete 响应片段</h2><span class="muted small">200 OK</span></div>
+      <div class="card__body">
+<pre class="code">{
+  <span class="k">"id"</span>: <span class="s">"cs_20261214_0007"</span>,
+  <span class="k">"status"</span>: <span class="s">"completed"</span>,
+  <span class="k">"line_items"</span>: [ <span class="c">/* 2 行，含 unit_price 与 line_total */</span> ],
+  <span class="k">"totals"</span>: [
+    { <span class="k">"label"</span>: <span class="s">"subtotal"</span>, <span class="k">"amount"</span>: <span class="n">8600</span> }
+  ],
+  <span class="k">"order"</span>: {
+    <span class="k">"id"</span>: <span class="s">"ORD-2026-0041"</span>,
+    <span class="k">"checkout_session_id"</span>: <span class="s">"cs_20261214_0007"</span>,
+    <span class="k">"permalink_url"</span>: <span class="s">"https://shop.example.com/customer/shop-orders/41"</span>
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <strong>库存与订单的边界</strong>
+      <p>智能体订单在 complete 时扣减库存；24 小时未支付自动取消时回补。Web 订单仍按既有规则在支付成功后扣减，两条路径并存，均不得超卖。</p>
+    </div>
+
+    <div class="rule-card" style="margin-top:12px;border-color:#faecd8;border-left-color:var(--warning);background:#fffdf7">
+      <strong>库存不足时</strong>
+      <p>返回 409 <code>STOCK_NOT_ENOUGH</code>，<code>param</code> 指向具体行项，且不生成订单；会话保持 in_progress，智能体可改数量后重试。</p>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>本商城 /checkout_sessions</code></span></div><div class="proto-nav"><a href="02-加购与价格估算.html">← 上一页</a><a href="index.html">原型总览</a><a href="04-我的订单.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>
