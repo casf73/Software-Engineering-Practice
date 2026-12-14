@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的订单（含智能体订单） · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link is-active" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>我的订单</h1><p class="page-desc">智能体下单的订单与 Web 订单在同一列表，按时间倒序。支付、物流与售后仍在本商城完成。</p></div>
+  <div class="heading-actions"><a class="btn" href="05-补全地址与接管支付.html">待补地址订单</a></div>
+</div>
+
+<div class="alert alert--warning">
+  <i class="alert__icon">!</i>
+  <div><strong>有 1 笔智能体订单缺少收货地址</strong><br>补全地址后方可支付；订单在 24 小时内未支付将自动取消，并回补库存。</div>
+</div>
+
+<div class="tabs" data-tabs>
+  <span class="tab is-active" data-tab="all">全部</span>
+  <span class="tab" data-tab="unpaid">待支付</span>
+  <span class="tab" data-tab="paid">已支付</span>
+  <span class="tab" data-tab="shipped">已发货</span>
+  <span class="tab" data-tab="done">已完成</span>
+</div>
+
+<div class="tab-panel is-active" data-panel="all">
+  <div class="card">
+    <div class="card__header"><h2>订单列表</h2><span class="muted small">共 3 笔</span></div>
+    <div class="card__body card__body--flush">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>订单号</th><th>商品</th><th class="num">金额</th><th>来源</th><th>状态</th><th>下单时间</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <tr class="is-selected">
+              <td><strong>ORD-2026-0041</strong></td>
+              <td>手作木牌 × 1、手作书签 × 1</td>
+              <td class="num">¥86.00</td>
+              <td><span class="tag tag--info">智能体</span></td>
+              <td><span class="tag tag--warning">待支付</span> <span class="tag tag--danger">缺地址</span></td>
+              <td>2026-12-14 14:05</td>
+              <td>
+                <div class="table__actions">
+                  <a class="btn btn--primary btn--sm" href="05-补全地址与接管支付.html">补全地址并支付</a>
+                  <a class="btn btn--text btn--sm" href="03-结算与下单成功.html">查看来源</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ORD-2026-0039</strong></td>
+              <td>粗陶茶杯 × 1</td>
+              <td class="num">¥42.00</td>
+              <td><span class="tag tag--info">Web</span></td>
+              <td><span class="tag tag--warning">待支付</span></td>
+              <td>2026-12-13 20:18</td>
+              <td><div class="table__actions"><a class="btn btn--primary btn--sm" href="#" title="沿用第五轮既有收银台">去支付</a><a class="btn btn--text btn--sm" href="#">取消订单</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>ORD-2026-0035</strong></td>
+              <td>手作相框 × 1</td>
+              <td class="num">¥88.00</td>
+              <td><span class="tag tag--info">Web</span></td>
+              <td><span class="tag tag--success">已发货</span></td>
+              <td>2026-12-10 09:32</td>
+              <td><div class="table__actions"><a class="btn btn--sm" href="#">查看物流</a><a class="btn btn--text btn--sm" href="#">申请售后</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-layout">
+    <div class="card">
+      <div class="card__header"><h2>订单 ORD-2026-0041 详情</h2><span class="tag tag--info">来源：智能体</span></div>
+      <div class="card__body">
+        <dl class="dl">
+          <div><dt>下单渠道</dt><dd>平台购物智能体（会话 s-88213）</dd></div>
+          <div><dt>结算会话</dt><dd>cs_20261214_0007</dd></div>
+          <div><dt>收货地址</dt><dd class="muted">未填写</dd></div>
+          <div><dt>支付方式</dt><dd class="muted">未选择</dd></div>
+          <div><dt>订单金额</dt><dd class="price price--sm">¥86.00</dd></div>
+          <div><dt>支付剩余</dt><dd><span class="countdown">23:41:08</span></dd></div>
+        </dl>
+
+        <div class="divider"></div>
+
+        <p class="section-caption">订单时间轴</p>
+        <ul class="timeline">
+          <li class="is-done">智能体完成下单，订单创建<time>2026-12-14 14:05:12</time></li>
+          <li class="is-current">等待买家补全收货地址<time>—</time></li>
+          <li>支付订单<time>—</time></li>
+          <li>商家发货<time>—</time></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="rule-card">
+        <strong>为什么智能体订单没有地址</strong>
+        <p>接入协议里的结算会话只承载商品与金额，不含收货地址与支付信息；这两项按本轮口径留在商城完成，所以订单先生成、后补地址。</p>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card__header"><h2>来源标记规则</h2></div>
+        <div class="card__body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>Web</strong><small>买家在商城页面自行下单。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>智能体</strong><small>由平台智能体调用结算接口生成。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>同表同流程</strong><small>两种来源的订单共用支付、发货、物流与售后。</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><h2>待支付筛选</h2></div>
+        <div class="card__body">
+          <p class="inline-note">切换上方「待支付」页签只保留待支付订单；缺地址的智能体订单在筛选结果中同样带「缺地址」标记，便于优先处理。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="unpaid">
+  <div class="card"><div class="card__body"><p class="muted">待支付：ORD-2026-0041（智能体，缺地址）、ORD-2026-0039（Web）。</p></div></div>
+</div>
+<div class="tab-panel" data-panel="paid">
+  <div class="card"><div class="card__body"><p class="muted">暂无已支付订单。</p></div></div>
+</div>
+<div class="tab-panel" data-panel="shipped">
+  <div class="card"><div class="card__body"><p class="muted">已发货：ORD-2026-0035（Web）。</p></div></div>
+</div>
+<div class="tab-panel" data-panel="done">
+  <div class="card"><div class="card__body"><p class="muted">暂无已完成订单。</p></div></div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>/customer/shop-orders</code></span></div><div class="proto-nav"><a href="03-结算与下单成功.html">← 上一页</a><a href="index.html">原型总览</a><a href="05-补全地址与接管支付.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

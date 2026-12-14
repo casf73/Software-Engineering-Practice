@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能体购物对话 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link is-active" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>智能体购物对话</h1><p class="page-desc">顾客在平台购物智能体里用自然语言描述需求，智能体调用本商城的商品 feed 检索并展示商品。本页属于平台侧演示，不由本商城开发。</p></div>
+  <div class="heading-actions"><a class="btn" href="09-接入自测.html">查看接口</a></div>
+</div>
+
+<div class="stage-list" style="margin-bottom:16px">
+  <span class="stage is-current"><span class="stage__no">1</span>商品可发现</span>
+  <span class="stage is-todo"><span class="stage__no">2</span>购物车</span>
+  <span class="stage is-todo"><span class="stage__no">3</span>结算下单</span>
+  <span class="stage is-todo"><span class="stage__no">4</span>商家智能体</span>
+</div>
+
+<div class="agent-layout">
+  <div class="card">
+    <div class="card__header"><h2>平台购物智能体 · 与小麻的对话</h2><span class="tag">会话 s-88213</span></div>
+    <div class="chat">
+      <span class="chat__day">今天 14:02</span>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻</div>
+          <div class="msg__bubble"><p>想买个木牌，能刻字的，100 块以内。</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">AI</span>
+        <div class="msg__body">
+          <div class="msg__meta">购物智能体 · 已检索 2 家商城</div>
+          <div class="msg__bubble">
+            <p>找到 2 件符合预算、支持刻字的商品：</p>
+            <div class="msg__cards">
+              <div class="mini-product">
+                <span class="mini-product__thumb">牌</span>
+                <div class="mini-product__body">
+                  <strong>手作木牌 · 榉木</strong>
+                  <small>可刻字 · 库存 12 · 匠人 木作工坊</small>
+                  <div class="mini-product__price">¥68.00</div>
+                </div>
+              </div>
+              <div class="mini-product">
+                <span class="mini-product__thumb">签</span>
+                <div class="mini-product__body">
+                  <strong>手作书签 · 胡桃木</strong>
+                  <small>可刻字 · 库存 60 · 匠人 木作工坊</small>
+                  <div class="mini-product__price">¥18.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻</div>
+          <div class="msg__bubble"><p>木牌能刻几个字？刻字加钱吗？</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">AI</span>
+        <div class="msg__body">
+          <div class="msg__meta">购物智能体 · 已转接商家智能体</div>
+          <div class="msg__bubble">
+            <p>这类细节由商家自己的导购回答更准确：</p>
+            <div class="rule-card" style="margin-top:10px">
+              <strong>木作工坊 · 商家智能体</strong>
+              <p>可以刻字，免费刻 8 字以内，超出需与匠人另议；刻字会增加 3 天工期。</p>
+            </div>
+            <p class="inline-note" style="margin-top:8px">转接说明：平台智能体调用本商城的 <code>POST /api/agent/chat</code>，把商品与历史对话一并带给商家智能体。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻</div>
+          <div class="msg__bubble"><p>那就木牌吧，加购物车。</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">AI</span>
+        <div class="msg__body">
+          <div class="msg__meta">购物智能体 · 已创建购物车</div>
+          <div class="msg__bubble">
+            <p>已加入购物车，当前 1 件，商品小计 <strong>¥68.00</strong>（估算，不含运费与优惠）。</p>
+            <div class="msg__actions">
+              <a class="btn btn--primary btn--sm" href="02-加购与价格估算.html">去结算</a>
+              <a class="btn btn--sm" href="#" title="原型不展开浏览流程">继续逛</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <input class="input" placeholder="继续说点什么，例如：再来一个书签" disabled>
+      <span class="composer__hint">原型演示，不发起真实对话</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>本轮接口调用</h2><span class="muted small">服务端到服务端</span></div>
+      <div class="card__body card__body--flush">
+        <div class="trace">
+          <div class="trace__item">
+            <span class="trace__no">1</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--get">GET</span><span class="trace__path">/api/agent/feed?page=1&amp;size=50</span><span class="trace__status">200</span></div>
+              <div class="trace__meta">Bearer · API-Version: 2026-11-19 · 128 ms · 返回 24 件在售商品</div>
+            </div>
+          </div>
+          <div class="trace__item">
+            <span class="trace__no">2</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/api/agent/chat</span><span class="trace__status">200</span></div>
+              <div class="trace__meta">转接商家智能体 · 1.24 s · answer + products[1001]</div>
+            </div>
+          </div>
+          <div class="trace__item">
+            <span class="trace__no">3</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/carts</span><span class="trace__status">201</span></div>
+              <div class="trace__meta">Idempotency-Key: 3f9a…c21 · 96 ms · cart_9f3c2a</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>feed 返回片段</h2><a class="btn btn--text btn--sm" href="09-接入自测.html">完整示例</a></div>
+      <div class="card__body">
+<pre class="code">{
+  <span class="k">"page"</span>: <span class="n">1</span>,
+  <span class="k">"size"</span>: <span class="n">50</span>,
+  <span class="k">"total"</span>: <span class="n">24</span>,
+  <span class="k">"products"</span>: [{
+    <span class="k">"id"</span>: <span class="s">"1001"</span>,
+    <span class="k">"sku"</span>: <span class="s">"WOOD-PLAQUE-01"</span>,
+    <span class="k">"name"</span>: <span class="s">"手作木牌 · 榉木"</span>,
+    <span class="k">"price"</span>: <span class="n">6800</span>,
+    <span class="k">"stock"</span>: <span class="n">12</span>,
+    <span class="k">"category"</span>: <span class="s">"木作 / 摆件"</span>,
+    <span class="k">"attributes"</span>: {
+      <span class="k">"材质"</span>: <span class="s">"榉木"</span>,
+      <span class="k">"尺寸"</span>: <span class="s">"15 × 6 cm"</span>,
+      <span class="k">"可刻字"</span>: <span class="s">"是，8 字以内"</span>
+    }
+  }]
+}</pre>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <strong>本轮口径</strong>
+      <p>feed 只返回在售商品，库存为真实值；价格为整数「分」；图片必须是公网 HTTPS 地址，否则顾客在对话里看不到图。</p>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>平台侧，本商城不开发</code></span></div><div class="proto-nav"><a href="index.html">← 上一页</a><a href="index.html">原型总览</a><a href="02-加购与价格估算.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型总览 · 在线购物系统第七轮产品原型（Agent+）</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="index-hero">
+  <h1>在线购物系统 · 第七轮产品原型（Agent+）</h1>
+  <p>本轮为架构层升级：商城从「只给人用的网站」升级为「人和 AI 智能体都能用的商城」。原型覆盖四个阶段——商品可发现、购物车、结算下单、商家智能体，以及智能体订单在商城侧的衔接。</p>
+</div>
+
+<div class="alert alert--info" style="margin-top:20px">
+  <i class="alert__icon">i</i>
+  <div><strong>使用说明</strong><br>纯静态 HTML，无需启动后端或安装依赖，用浏览器打开本页即可。01–03 属于平台侧交互演示（本商城不开发，仅用于说明接口如何被调用）；04–08 是本商城新增或改动的界面；09 是接口联调对照。数据为演示数据，按钮不会真实落库。</div>
+</div>
+
+<h2 class="index-group">智能体侧演示（平台提供，3 个页面）</h2>
+<div class="index-grid">
+  <a class="index-card" href="01-智能体购物对话.html"><span class="index-card__no">01</span><strong>智能体购物对话</strong><small>A1 商品可发现：顾客用自然语言描述需求，智能体调 feed 检索并展示商品，必要时转接商家智能体。</small><small style="margin-top:6px">实装对应：<code>平台侧，本商城提供 feed 与 chat</code></small></a>
+  <a class="index-card" href="02-加购与价格估算.html"><span class="index-card__no">02</span><strong>加购与价格估算</strong><small>A2 购物车：智能体创建购物车、全量替换行项并给出估算金额，不扣库存。</small><small style="margin-top:6px">实装对应：<code>本商城 /carts</code></small></a>
+  <a class="index-card" href="03-结算与下单成功.html"><span class="index-card__no">03</span><strong>结算与下单成功</strong><small>A3 结算：创建会话、确认权威金额、complete 生成订单，含幂等与库存不足分支。</small><small style="margin-top:6px">实装对应：<code>本商城 /checkout_sessions</code></small></a>
+</div>
+
+<h2 class="index-group">商城侧新增（3 个页面）</h2>
+<div class="index-grid">
+  <a class="index-card" href="04-我的订单.html"><span class="index-card__no">04</span><strong>我的订单（含智能体订单）</strong><small>A6 衔接：订单新增来源标记；缺地址的智能体订单提示补全后才能支付。</small><small style="margin-top:6px">实装对应：<code>/customer/shop-orders</code></small></a>
+  <a class="index-card" href="05-补全地址与接管支付.html"><span class="index-card__no">05</span><strong>补全地址与接管支付</strong><small>A6 衔接：凭订单号与下单邮箱认领账号，补齐收货地址后选择支付方式。</small><small style="margin-top:6px">实装对应：<code>/customer/shop-orders/:id/pay（新增补地址与认领）</code></small></a>
+  <a class="index-card" href="06-商家智能体答疑.html"><span class="index-card__no">06</span><strong>商家智能体答疑</strong><small>A4 深度答疑：定制、售后、规格细节三类问答，答案基于真实商品数据，数据不足时明确说明。</small><small style="margin-top:6px">实装对应：<code>本商城 /api/agent/chat</code></small></a>
+</div>
+
+<h2 class="index-group">卖家侧新增（2 个页面）</h2>
+<div class="index-grid">
+  <a class="index-card" href="07-卖家-智能体接入.html"><span class="index-card__no">07</span><strong>智能体接入</strong><small>A5 接入约定：登记四类接口地址与 API Key、维护能力标签、逐项自测并查看最近调用。</small><small style="margin-top:6px">实装对应：<code>/seller/dashboard · 新增接入面板</code></small></a>
+  <a class="index-card" href="08-商品智能体信息.html"><span class="index-card__no">08</span><strong>商品智能体信息</strong><small>A1 数据质量：维护 SKU、结构化属性、纯文本描述与公网图片地址，右侧实时预览 feed 输出。</small><small style="margin-top:6px">实装对应：<code>/seller/dashboard · 商品编辑新增页签</code></small></a>
+</div>
+
+<h2 class="index-group">联调与协议（1 个页面）</h2>
+<div class="index-grid">
+  <a class="index-card" href="09-接入自测.html"><span class="index-card__no">09</span><strong>接入自测与协议对照</strong><small>四类接口的请求响应样例、逐项校验清单与错误码表，可直接作为自测脚本的对照依据。</small><small style="margin-top:6px">实装对应：<code>联调文档，无对应页面</code></small></a>
+</div>
+
+<h2 class="index-group">本轮范围与边界</h2>
+<div class="card">
+  <div class="card__body">
+    <div class="check-list">
+      <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>做：四个阶段的接入接口</strong><small>feed、carts、checkout_sessions、chat，加上发现文档与商家接入登记。</small></div></div>
+      <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>做：智能体订单的商城侧衔接</strong><small>来源标记、缺地址拦截、账号接管、补地址后支付。</small></div></div>
+      <div class="check-item"><span class="check-item__icon is-fail">×</span><div class="check-item__body"><strong>不做：混合购物车</strong><small>人在 Web 逛、智能体接手同一购物车不在本轮范围，两套购物车独立。</small></div></div>
+      <div class="check-item"><span class="check-item__icon is-fail">×</span><div class="check-item__body"><strong>不做：智能体下定制单</strong><small>定制只答疑，下单回 Web 端定制专区。</small></div></div>
+      <div class="check-item"><span class="check-item__icon is-fail">×</span><div class="check-item__body"><strong>不做：Web 端变体改造</strong><small>本项目商品无变体，商品列表与详情页保持原样。</small></div></div>
+      <div class="check-item"><span class="check-item__icon is-fail">×</span><div class="check-item__body"><strong>不做：真实支付与履约选项</strong><small>complete 只生成订单，支付仍在 Web 商城完成。</small></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="index-foot">
+  <strong>与前六轮原型的关系</strong><br>
+  第七轮原型为新增目录，共 10 个页面（01–09 加本页），不改动前六轮原型快照。公共样式沿用第四轮建立、第五轮扩充的 <code>assets/prototype.css</code>，本轮追加对话、接口轨迹、阶段徽章、键值编辑器等样式。<br>
+  需求依据见 <code>requirement/第7轮/第七轮需求补充说明.md</code>；需求澄清问答见 <code>requirement/第7轮/Agent+需求澄清问题清单.md</code>。
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>—</code></span></div><div class="proto-nav"><a class="is-disabled">← 上一页</a><a href="index.html">原型总览</a><a href="01-智能体购物对话.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

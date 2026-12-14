@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加购与价格估算 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link is-active" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>加购与价格估算</h1><p class="page-desc">智能体把选中的商品写入购物车，并据此给出估算价格。购物车只用于逛与估价，不扣库存、不触发支付。</p></div>
+  <div class="heading-actions"><a class="btn" href="01-智能体购物对话.html">返回对话</a></div>
+</div>
+
+<div class="stage-list" style="margin-bottom:16px">
+  <span class="stage is-done"><span class="stage__no">1</span>商品可发现</span>
+  <span class="stage is-current"><span class="stage__no">2</span>购物车</span>
+  <span class="stage is-todo"><span class="stage__no">3</span>结算下单</span>
+  <span class="stage is-todo"><span class="stage__no">4</span>商家智能体</span>
+</div>
+
+<div class="agent-layout">
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>平台购物智能体 · 加购</h2><span class="tag tag--success">cart_9f3c2a</span></div>
+      <div class="chat">
+        <div class="msg msg--user">
+          <span class="msg__avatar">麻</span>
+          <div class="msg__body">
+            <div class="msg__meta">小麻</div>
+            <div class="msg__bubble"><p>再来一个书签，一起算下多少钱。</p></div>
+          </div>
+        </div>
+
+        <div class="msg msg--agent">
+          <span class="msg__avatar">AI</span>
+          <div class="msg__body">
+            <div class="msg__meta">购物智能体 · 已更新购物车</div>
+            <div class="msg__bubble">
+              <p>已加入书签，购物车现在 2 件商品：</p>
+              <div class="msg__cards">
+                <div class="mini-product">
+                  <span class="mini-product__thumb">牌</span>
+                  <div class="mini-product__body">
+                    <strong>手作木牌 · 榉木</strong>
+                    <small>数量 1 · 单价 ¥68.00</small>
+                    <div class="mini-product__price">¥68.00</div>
+                  </div>
+                </div>
+                <div class="mini-product">
+                  <span class="mini-product__thumb">签</span>
+                  <div class="mini-product__body">
+                    <strong>手作书签 · 胡桃木</strong>
+                    <small>数量 1 · 单价 ¥18.00</small>
+                    <div class="mini-product__price">¥18.00</div>
+                  </div>
+                </div>
+              </div>
+              <p style="margin-top:10px">合计 <strong>¥86.00</strong>，为估算金额，未含运费与优惠；下单时以结算会话的权威金额为准。</p>
+              <div class="msg__actions">
+                <a class="btn btn--primary btn--sm" href="03-结算与下单成功.html">确认下单</a>
+                <a class="btn btn--sm" href="01-智能体购物对话.html">继续逛</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <input class="input" placeholder="继续说点什么" disabled>
+        <span class="composer__hint">原型演示</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>购物车明细</h2><span class="muted small">估算值，不扣库存</span></div>
+      <div class="card__body card__body--flush">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>行标识</th><th>商品</th><th class="num">单价</th><th class="is-center">数量</th><th class="num">小计</th></tr></thead>
+            <tbody>
+              <tr><td><code>li_1</code></td><td>手作木牌 · 榉木 <span class="muted small">1001</span></td><td class="num">¥68.00</td><td class="is-center">1</td><td class="num">¥68.00</td></tr>
+              <tr><td><code>li_2</code></td><td>手作书签 · 胡桃木 <span class="muted small">1004</span></td><td class="num">¥18.00</td><td class="is-center">1</td><td class="num">¥18.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card__footer">
+        <div class="summary-row">
+          <span class="muted small">行项合计 subtotal ¥86.00 · 合计 total ¥86.00 · 币种 CNY</span>
+          <span class="price price--sm">¥86.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>本轮接口调用</h2></div>
+      <div class="card__body card__body--flush">
+        <div class="trace">
+          <div class="trace__item">
+            <span class="trace__no">1</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--get">GET</span><span class="trace__path">/carts/cart_9f3c2a</span><span class="trace__status">200</span></div>
+              <div class="trace__meta">读取当前购物车，确认已有行项</div>
+            </div>
+          </div>
+          <div class="trace__item">
+            <span class="trace__no">2</span>
+            <div class="trace__main">
+              <div class="trace__line"><span class="trace__method trace__method--put">PUT</span><span class="trace__path">/carts/cart_9f3c2a</span><span class="trace__status">200</span></div>
+              <div class="trace__meta">全量替换 line_items · 88 ms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>PUT 请求体</h2><span class="muted small">全量替换</span></div>
+      <div class="card__body">
+<pre class="code">{
+  <span class="k">"line_items"</span>: [
+    { <span class="k">"id"</span>: <span class="s">"1001"</span>, <span class="k">"quantity"</span>: <span class="n">1</span> },
+    { <span class="k">"id"</span>: <span class="s">"1004"</span>, <span class="k">"quantity"</span>: <span class="n">1</span> }
+  ]
+}</pre>
+        <p class="inline-note" style="margin-top:10px">智能体每次提交完整的期望行项集合，服务端按该集合替换原行项，不做增量合并。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>响应要点</h2></div>
+      <div class="card__body">
+        <div class="check-list">
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>totals 为估算值</strong><small>可省略运费与优惠，下单以结算会话为准。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>不扣库存</strong><small>库存校验发生在 complete，购物车阶段不占用库存。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>有效期 24 小时</strong><small>过期、已取消或不存在的 id 一律返回 CART_NOT_FOUND。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>continue_url 指回商城</strong><small>顾客可从对话跳回 Web 购物车查看。</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <strong>与 Web 购物车的关系</strong>
+      <p>本轮智能体购物车是独立资源，与 Web 端购物车不互相同步；「人在 Web 逛、智能体接手同一购物车」的混合流程不在本轮范围。</p>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>平台侧，本商城提供 /carts 接口</code></span></div><div class="proto-nav"><a href="01-智能体购物对话.html">← 上一页</a><a href="index.html">原型总览</a><a href="03-结算与下单成功.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>
