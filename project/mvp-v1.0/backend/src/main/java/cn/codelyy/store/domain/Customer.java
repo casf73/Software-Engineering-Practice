@@ -11,6 +11,12 @@ public class Customer {
     @Column(nullable=false,length=30) private String phone;
     @Column(name="created_at",nullable=false) private LocalDateTime createdAt;
     @PrePersist void onCreate(){createdAt=LocalDateTime.now();}
+    @Column(length=254, unique=true) private String email;
+    private Boolean agentUnclaimed;
+    public String getEmail(){return email;}
+    public void setEmail(String value){email=value;}
+    public boolean isAgentUnclaimed(){return Boolean.TRUE.equals(agentUnclaimed);}
+    public void setAgentUnclaimed(boolean value){agentUnclaimed=value;}
     public Long getId(){return id;}
     public String getUsername(){return username;} public void setUsername(String v){username=v;}
     public String getUsernameKey(){return usernameKey;} public void setUsernameKey(String v){usernameKey=v;}

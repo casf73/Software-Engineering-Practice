@@ -51,5 +51,5 @@ public class CustomerService {
     }
     @Transactional(readOnly=true)
     public CustomerView customer(Long id){return view(customers.findById(id).orElseThrow(()->ApiException.notFound("客户不存在")));}
-    private CustomerView view(Customer customer){return new CustomerView(customer.getId(),customer.getUsername(),customer.getPhone(),customer.getCreatedAt());}
+    private CustomerView view(Customer customer){return new CustomerView(customer.getId(),customer.getUsername(),customer.getPhone(),customer.getCreatedAt(),customer.getEmail());}
 }

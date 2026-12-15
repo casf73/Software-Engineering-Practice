@@ -13,7 +13,7 @@ public final class ApiModels {
         @NotBlank @Size(min=8,max=128) String password,
         @NotBlank @Pattern(regexp="^(?=.*[0-9])[0-9+() -]{6,30}$",message="请输入有效联系电话") String phone) {}
     public record CustomerLoginRequest(@NotBlank @Size(max=32) String username,@NotBlank @Size(max=128) String password) {}
-    public record CustomerView(Long id,String username,String phone,LocalDateTime createdAt) {}
+    public record CustomerView(Long id,String username,String phone,LocalDateTime createdAt,String email) {}
     public record CustomerSessionView(boolean authenticated,CustomerView customer) {}
     public record CategoryRequest(@NotBlank @Size(max=80) String name, Long parentId) {}
     public record CategoryView(Long id, String name, Long parentId) {}

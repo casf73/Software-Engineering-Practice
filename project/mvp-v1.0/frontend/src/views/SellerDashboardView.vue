@@ -40,6 +40,7 @@
           <div class="seller-product-actions">
             <el-button v-if="selectedProduct.status === 'DELISTED'" :disabled="selectedProduct.stock <= 0" type="primary" @click="relistProduct">重新上架</el-button>
             <el-button @click="openProductDialog(false)">编辑商品</el-button>
+            <el-button @click="router.push({ name: 'seller-agent-products', query: { product: selectedProductId } })">商品智能体信息</el-button>
             <el-button v-if="selectedProduct.status === 'ON_SALE'" type="danger" plain @click="delistDialogVisible = true">商品下架</el-button>
           </div>
         </div>

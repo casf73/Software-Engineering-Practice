@@ -54,6 +54,9 @@ public class ShopOrder {
     @ElementCollection @CollectionTable(name="shop_order_events", joinColumns=@JoinColumn(name="order_id"))
     @OrderColumn(name="event_index") List<Milestone> timeline = new ArrayList<>();
 
+    @Column(length=12) String source;
+    @Column(length=80) String checkoutSessionId;
+    @Column(nullable=false, columnDefinition="boolean default false") boolean agentStockReserved;
     protected ShopOrder() {}
 
     ShopOrder(Customer customer, String requestId, String requestSignature) {

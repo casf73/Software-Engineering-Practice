@@ -29,11 +29,26 @@
           </dl>
         </AppCard>
 
+        <AppCard v-if="pending && order.source === 'AGENT' && !order.delivery" title="补全收货地址" class="cashier-card">
+          <el-alert title="请先补全收货地址" description="保存地址后方可支付，商品及金额保持下单时的快照。" type="warning" :closable="false" />
+          <el-form label-position="top" @submit.prevent="createDelivery">
+            <el-form-item label="收货人"><el-input v-model="newAddress.recipient" maxlength="80" /></el-form-item>
+            <el-form-item label="手机号"><el-input v-model="newAddress.phone" maxlength="30" /></el-form-item>
+            <el-form-item label="所在地区"><el-input v-model="newAddress.region" maxlength="200" /></el-form-item>
+            <el-form-item label="详细地址"><el-input v-model="newAddress.detail" maxlength="200" /></el-form-item>
+            <el-checkbox v-model="newAddress.primary">保存为默认收货地址</el-checkbox>
+            <el-button native-type="submit" :loading="loading">保存新地址并用于订单</el-button>
+          </el-form>
+          <el-select v-model="selectedAddress" placeholder="选择收货地址"><el-option v-for="address in addresses" :key="address.id" :label="addressText(address)" :value="address.id" /></el-select>
+          <el-button :disabled="!selectedAddress || loading" type="primary" @click="attachAddress">保存订单收货地址</el-button>
+          <el-button @click="router.push({ name: 'customer-addresses', query: { returnTo: route.fullPath } })">新增或管理收货地址</el-button>
+        </AppCard>
+        <AppCard v-if="pending && order.source === 'AGENT'" title="订单来源" class="cashier-card"><p>智能体 · 结算会话 {{ order.checkoutSessionId }}</p></AppCard>
         <AppCard v-if="pending" title="选择支付方式" class="cashier-card">
           <template #actions><small class="muted">四选一，不支持组合支付</small></template>
           <div class="payment-choices" role="radiogroup" aria-label="支付方式">
             <label v-for="(label, key) in channels" :key="key" class="payment-choice" :class="{ selected: channel === key }">
-              <input v-model="channel" type="radio" name="payment-channel" :value="key" :disabled="loading || expired" />
+              <input v-model="channel" type="radio" name="payment-channel" :value="key" :disabled="loading || expired || (order.source === 'AGENT' && !order.delivery)" />
               <span class="channel-icon" aria-hidden="true">{{ methodInfo[key].icon }}</span>
               <span><strong>{{ label }}</strong><small>{{ methodInfo[key].note }}</small></span>
             </label>
@@ -57,9 +72,9 @@
           <template #footer>
             <div class="payment-total"><span>应付金额</span><strong class="amount">¥{{ formatPrice(order.total) }}</strong></div>
             <div class="payment-actions">
-              <el-button type="primary" :loading="loading" :disabled="expired" @click="pay('SUCCESS')">立即支付 ¥{{ formatPrice(order.total) }}</el-button>
-              <el-button :disabled="loading || expired" @click="pay('UNCONFIRMED')">模拟结果未确认</el-button>
-              <el-button :disabled="loading || expired" @click="pay('FAILED')">模拟支付失败</el-button>
+              <el-button type="primary" :loading="loading" :disabled="expired || (order.source === 'AGENT' && !order.delivery)" @click="pay('SUCCESS')">立即支付 ¥{{ formatPrice(order.total) }}</el-button>
+              <el-button :disabled="loading || expired || (order.source === 'AGENT' && !order.delivery)" @click="pay('UNCONFIRMED')">模拟结果未确认</el-button>
+              <el-button :disabled="loading || expired || (order.source === 'AGENT' && !order.delivery)" @click="pay('FAILED')">模拟支付失败</el-button>
               <el-button v-if="expired || order.payment?.lastResult === 'UNCONFIRMED'" :disabled="loading" @click="update()">刷新支付状态</el-button>
             </div>
           </template>
@@ -81,9 +96,10 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { commerceApi } from '../api/commerceApi'
+import { agentApi } from '../api/agentApi'
 import { apiErrorMessage } from '../api/http'
 import { formatDateTime, formatPrice } from '../utils/format'
 import { channels, addressText } from '../utils/fulfillment'
@@ -102,6 +118,20 @@ const order = ref(null)
 const loading = ref(false)
 const error = ref('')
 const channel = ref('ALIPAY')
+const addresses = ref([]), selectedAddress = ref()
+const newAddress = reactive({ recipient: '', phone: '', region: '', detail: '', primary: false })
+async function createDelivery() {
+  if (loading.value) return
+  if (!newAddress.recipient.trim() || !newAddress.region.trim() || !newAddress.detail.trim() || !/(?=.*[0-9])^[0-9+() -]{6,30}$/.test(newAddress.phone)) { error.value = '请填写收货人、有效手机号、地区和详细地址'; return }
+  loading.value = true; error.value = ''
+  try {
+    const { data } = await commerceApi.addAddress(newAddress)
+    selectedAddress.value = data.id
+    addresses.value = (await commerceApi.addresses()).data
+    order.value = (await agentApi.address(route.params.id, data.id)).data
+  } catch (failure) { error.value = apiErrorMessage(failure) }
+  finally { loading.value = false }
+}
 const now = ref(Date.now())
 const pending = computed(() => order.value?.status === 'PENDING_PAYMENT')
 const deadline = computed(() => new Date(order.value?.paymentDueAt).getTime())
@@ -126,13 +156,27 @@ async function update(result) {
     const { data } = result ? await commerceApi.pay(id, result, channel.value) : await commerceApi.order(id)
     if (request !== version) return
     order.value = data
+    if (data.source === 'AGENT' && !data.delivery) {
+      addresses.value = (await commerceApi.addresses()).data
+      selectedAddress.value = addresses.value.find(address => address.primary)?.id || addresses.value[0]?.id
+    }
     channel.value = data.payment?.channel || 'ALIPAY'
   } catch (failure) {
     if (request === version) error.value = apiErrorMessage(failure)
   } finally { if (request === version) loading.value = false }
 }
 
-function pay(result) { if (!loading.value && pending.value && !expired.value) update(result) }
+async function attachAddress() {
+  if (loading.value || !selectedAddress.value) return
+  loading.value = true; error.value = ''
+  try { order.value = (await agentApi.address(route.params.id, selectedAddress.value)).data }
+  catch (failure) { error.value = apiErrorMessage(failure) }
+  finally { loading.value = false }
+}
+function pay(result) {
+  if (order.value?.source === 'AGENT' && !order.value?.delivery) { error.value = '请先补全收货地址'; return }
+  if (!loading.value && pending.value && !expired.value) update(result)
+}
 watch(() => route.params.id, () => { order.value = null; update() }, { immediate: true })
 </script>
 

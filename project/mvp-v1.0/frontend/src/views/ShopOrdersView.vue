@@ -12,14 +12,19 @@
       </template>
     </PageHeader>
 
+    <el-tabs v-if="!seller" v-model="orderFilter"><el-tab-pane v-for="(label, value) in orderFilters" :key="value" :label="label" :name="value" /></el-tabs>
+    <el-alert v-if="!seller && orders.some(order => order.source === 'AGENT' && !order.delivery && order.status === 'PENDING_PAYMENT')" title="有智能体订单缺少收货地址，请补全地址后支付。" type="warning" :closable="false" />
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <p v-if="loading">正在加载…</p>
-    <p v-else-if="!orders.length && !error">暂无订单。<RouterLink v-if="!seller" to="/">去逛逛</RouterLink></p>
+    <p v-else-if="!filteredOrders.length && !error">暂无订单。<RouterLink v-if="!seller" to="/">去逛逛</RouterLink></p>
 
     <ul v-else class="order-list">
-      <li v-for="order in orders" :key="order.id">
+      <li v-for="order in filteredOrders" :key="order.id">
         <div class="order-head">
           <strong>订单 #{{ order.id }}</strong>
+          <el-tag effect="plain">{{ order.source === 'AGENT' ? '智能体' : 'Web' }}</el-tag>
+          <el-tag v-if="order.source === 'AGENT' && !order.delivery && order.status === 'PENDING_PAYMENT'" type="warning">缺地址</el-tag>
+          <el-button v-if="!seller && order.source === 'AGENT' && order.status === 'PENDING_PAYMENT'" type="danger" plain @click="router.push({ name: 'customer-payment', params: { id: order.id } })">{{ order.delivery ? '去支付' : '补全地址并支付' }}</el-button>
           <el-tag :type="tagType(order.status)">{{ statusLabel(order.status) }}</el-tag>
           <span>合计 ¥{{ formatPrice(order.total) }}</span>
           <span class="muted">{{ formatDateTime(order.createdAt) }}</span>
@@ -37,6 +42,7 @@
           >取消订单</el-button>
         </div>
 
+        <p v-if="order.source === 'AGENT'" class="order-extra">结算会话：{{ order.checkoutSessionId }}</p>
         <div v-if="order.payment" class="order-extra">
           <span>支付方式：{{ channels[order.payment.channel] }}</span>
           <span v-if="order.status === 'PENDING_PAYMENT'">剩余支付时间：<strong class="countdown">{{ remainingTime(order.paymentDueAt) }}</strong>（截止 {{ formatDateTime(order.paymentDueAt) }}）</span>
@@ -130,7 +136,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '../components/common/PageHeader.vue'
@@ -146,6 +152,9 @@ const props = defineProps({ seller: Boolean })
 const route = useRoute()
 const router = useRouter()
 const orders = ref([])
+const orderFilter = ref('ALL')
+const orderFilters = { ALL: '全部', PENDING_PAYMENT: '待支付', PAID: '已支付', SHIPPING: '已发货', COMPLETED: '已完成' }
+const filteredOrders = computed(() => orderFilter.value === 'ALL' ? orders.value : orders.value.filter(order => order.status === orderFilter.value))
 const total = ref(0)
 const page = ref(0)
 const loading = ref(false)

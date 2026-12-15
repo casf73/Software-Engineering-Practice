@@ -8,6 +8,14 @@
         <el-button :loading="loggingOut" @click="logout">退出客户账号</el-button>
       </template>
     </PageHeader>
+    <AppCard v-if="customerSession.customer" title="账号资料">
+      <el-form label-position="top" @submit.prevent="saveProfile">
+        <el-form-item label="用户名"><el-input v-model="profile.username" maxlength="32" /></el-form-item>
+        <el-form-item label="联系电话"><el-input v-model="profile.phone" maxlength="30" /></el-form-item>
+        <el-form-item label="邮箱"><el-input v-model="profile.email" type="email" maxlength="254" /></el-form-item>
+        <el-button native-type="submit" type="primary" :loading="savingProfile">保存账号资料</el-button>
+      </el-form>
+    </AppCard>
     <AppCard v-if="customerSession.customer">
       <template #header><h2>个人资料</h2></template>
       <dl class="customer-profile-list">
@@ -18,16 +26,25 @@
   </div>
 </template>
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import AppCard from '../components/common/AppCard.vue'
 import PageHeader from '../components/common/PageHeader.vue'
 import { customerApi } from '../api/customerApi'
+import { agentApi } from '../api/agentApi'
 import { apiErrorMessage } from '../api/http'
 import { customerSession, loadCustomerSession, clearCustomerSession } from '../stores/customerSession'
 
 const router = useRouter()
+const profile = reactive({ username: '', phone: '', email: '' }), savingProfile = ref(false)
+async function saveProfile() {
+  if (savingProfile.value) return
+  savingProfile.value = true
+  try { await agentApi.profile(profile); await loadCustomerSession(true); ElMessage.success('账号资料已更新') }
+  catch (failure) { ElMessage.error(apiErrorMessage(failure)) }
+  finally { savingProfile.value = false }
+}
 const loggingOut = ref(false)
 async function load() {
   try {

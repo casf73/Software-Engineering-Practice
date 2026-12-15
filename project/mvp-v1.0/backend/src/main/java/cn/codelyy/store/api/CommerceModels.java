@@ -73,5 +73,5 @@ public final class CommerceModels {
     public record Event(Status status, LocalDateTime time) {}
     public record Order(Long id, Status status, BigDecimal total, LocalDateTime createdAt, String customer,
                         List<OrderLine> items, List<Event> timeline, LocalDateTime paymentDueAt,
-                        Delivery delivery, Payment payment, Shipment shipment) {}
+                        Delivery delivery, Payment payment, Shipment shipment, String source, String checkoutSessionId) {}
 }

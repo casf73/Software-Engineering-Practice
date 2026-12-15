@@ -7,6 +7,7 @@
         <el-button v-else @click="router.push({ name: 'customer-account' })">返回个人中心</el-button>
       </template>
     </PageHeader>
+    <p><RouterLink v-if="$route.query.returnTo && String($route.query.returnTo).startsWith('/customer/shop-orders/')" :to="String($route.query.returnTo)">返回收银台选择地址</RouterLink></p>
     <el-alert v-if="error" class="addr-alert" :title="error" type="error" :closable="false" />
     <EmptyState v-if="!rows.length" title="暂无收货地址" description="新增收货地址后，结算下单时将自动选中默认地址。">
       <el-button type="primary" :disabled="busy" @click="open()">新增收货地址</el-button>

@@ -35,6 +35,10 @@ public class Product {
     @Column(length=8192)
     private String customizationOptions;
 
+    @Lob private String agentInformation;
+    public String getAgentInformation() { return agentInformation; }
+    public void setAgentInformation(String value) { agentInformation = value; }
+
     public String getCustomizationOptions() { return customizationOptions; }
     public void setCustomizationOptions(String value) { customizationOptions = value; }
 
