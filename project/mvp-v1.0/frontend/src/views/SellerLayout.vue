@@ -1,7 +1,7 @@
 <template>
   <div class="content-width seller-layout">
     <aside class="seller-sidebar" aria-label="卖家后台目录">
-      <div class="seller-sidebar-title">卖家后台</div>
+      <div class="seller-sidebar-title">卖家工作台</div>
       <el-menu :default-active="activeMenu" @select="selectMenu">
         <el-menu-item v-for="item in menuItems" :key="item.key" :index="item.key">{{ item.label }}</el-menu-item>
       </el-menu>
@@ -20,17 +20,17 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const menuItems = [
+  { key: 'overview', label: '概览' },
+  { key: 'product', label: '商品管理' },
   { key: 'agent-products', label: '商品智能体信息' },
+  { key: 'categories', label: '分类管理' },
+  { key: 'customers', label: '客户管理' },
+  { key: 'orders', label: '订单与发货' },
+  { key: 'after-sales', label: '售后管理' },
+  { key: 'account', label: '账号管理' },
   { key: 'agent', label: '智能体接入' },
   { key: 'agent-test', label: '接口联调' },
   { key: 'agent-chat', label: '商家智能体答疑' },
-  { key: 'overview', label: '概览' },
-  { key: 'product', label: '商品管理' },
-  { key: 'customers', label: '客户管理' },
-  { key: 'categories', label: '分类管理' },
-  { key: 'account', label: '账号管理' },
-  { key: 'orders', label: '订单管理' },
-  { key: 'after-sales', label: '售后管理' },
 ]
 
 const route = useRoute()

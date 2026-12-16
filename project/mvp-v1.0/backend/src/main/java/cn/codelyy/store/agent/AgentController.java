@@ -15,8 +15,8 @@ public class AgentController {
     public ObjectNode feed(@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="50") int size){return service.feed(page,size);}
     @GetMapping("/.well-known/acp.json")
     public Map<String,Object> discovery(){
-        String base=service.settings().path("baseUrl").asText();
-        return Map.of("protocol","ACP","versions",java.util.List.of("2026-11-19"),"transport","https",
+        String base=service.base();
+        return Map.of("protocol","ACP","versions",java.util.List.of("2026-11-19"),"transport",base.startsWith("https://")?"https":"http",
             "capabilities",Map.of("services",java.util.List.of("product_feed","carts","checkout")),
             "endpoints",Map.of("product_feed",base+"/api/agent/feed","carts",base+"/carts","checkout",base+"/checkout_sessions","agent_chat",base+"/api/agent/chat"));
     }
