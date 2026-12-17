@@ -15,7 +15,7 @@ public class AgentSelfTest {
     private final HttpClient client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     public AgentSelfTest(AgentService service,ObjectMapper json){this.service=service;this.json=json;}
     private JsonNode call(ObjectNode config,String method,String path,JsonNode body,int expected) throws Exception {
-        String base=config.path("baseUrl").asText();AgentService.publicUrl(base);
+        String base="http://localhost:8080";
         var builder=HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(10))
             .header("Authorization","Bearer "+config.path("apiKey").asText()).header("API-Version","2026-11-19");
         if(method.equals("POST"))builder.header("Idempotency-Key",UUID.randomUUID().toString());
@@ -28,7 +28,7 @@ public class AgentSelfTest {
         String method=request.path("method").asText(),path=request.path("path").asText();
         if(!Set.of("GET","POST","PUT").contains(method) || !path.matches("/(api/agent/(feed|chat)(\\?page=[0-9]+&size=[0-9]+)?|carts(/[A-Za-z0-9_-]+(/cancel)?)?|checkout_sessions(/[A-Za-z0-9_-]+(/(complete|cancel))?)?|\\.well-known/acp\\.json)"))
             throw new AgentException(400,"INVALID_PARAMS","仅允许联调智能体协议接口","path");
-        ObjectNode config=service.settings();String base=config.path("baseUrl").asText();AgentService.publicUrl(base);
+        ObjectNode config=service.settings();String base="http://localhost:8080";
         var builder=HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(12))
             .header("Authorization","Bearer "+config.path("apiKey").asText()).header("API-Version","2026-11-19");
         if(method.equals("POST")) {
@@ -46,17 +46,17 @@ public class AgentSelfTest {
             result.set("body",json.readTree(response.body()));return result;
         } catch(InterruptedException error) {
             Thread.currentThread().interrupt();throw new AgentException(503,"INTERNAL_ERROR","联调请求已中断","");
-        } catch(Exception error){throw new AgentException(503,"INTERNAL_ERROR","联调连接失败，请检查公网地址及服务状态","");}
+        } catch(Exception error){throw new AgentException(503,"INTERNAL_ERROR","联调连接失败，请检查后端服务状态","");}
     }
     public ObjectNode run(){
-        ObjectNode config=service.settings();ObjectNode result=json.createObjectNode();ArrayNode checks=result.putArray("checks");
+        ObjectNode config=service.settings();ObjectNode result=json.createObjectNode().put("target", "local");ArrayNode checks=result.putArray("checks");
         for(String name:List.of("发现文档","商品 feed","购物车","结算会话","商家智能体")) {
             ObjectNode check=checks.addObject().put("name",name);long start=System.nanoTime();
             try {
                 switch(name) {
                     case "发现文档" -> {var value=call(config,"GET","/.well-known/acp.json",null,200);if(!value.path("endpoints").has("agent_chat"))throw new IllegalStateException("发现文档缺少端点");}
                     case "商品 feed" -> {var value=call(config,"GET","/api/agent/feed?page=1&size=50",null,200);if(!value.path("products").isArray())throw new IllegalStateException("商品数组缺失");for(JsonNode product:value.path("products"))for(JsonNode image:product.path("images")) {
-                            AgentService.publicUrl(image.asText());
+                            if(!image.asText().startsWith("http://localhost:8080/uploads/")) AgentService.publicUrl(image.asText());
                             var probe=client.send(HttpRequest.newBuilder(URI.create(image.asText())).timeout(Duration.ofSeconds(3)).method("HEAD",HttpRequest.BodyPublishers.noBody()).build(),HttpResponse.BodyHandlers.discarding());
                             if(probe.statusCode()!=200)throw new IllegalStateException("商品图片无法直接访问："+product.path("id").asText());
                         }

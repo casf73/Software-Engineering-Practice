@@ -5,7 +5,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import java.util.Map;
 
-@RestControllerAdvice(assignableTypes={AgentController.class,AgentWebController.class})
+@RestControllerAdvice(assignableTypes={AgentController.class,AgentWebController.class,BuyerAgentController.class})
 @Order(-10)
 public class AgentErrorHandler {
     public static Map<String,Object> body(AgentException error){

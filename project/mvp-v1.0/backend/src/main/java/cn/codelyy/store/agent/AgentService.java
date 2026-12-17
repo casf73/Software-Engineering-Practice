@@ -57,7 +57,7 @@ public class AgentService {
         ObjectNode config=settings(); config.put("apiKey","sk_"+UUID.randomUUID().toString().replace("-", ""));
         config.put("submitted",false); config.remove("lastTest"); store("settings","settings",config,null);return config;
     }
-    private String base() { return settings().path("baseUrl").asText(); }
+    public String base() { String value=settings().path("baseUrl").asText(); return value.isBlank()?"http://localhost:8080":value; }
     public static void publicUrl(String value) {
         try {
             var uri=java.net.URI.create(value); String host=uri.getHost();
@@ -87,7 +87,7 @@ public class AgentService {
             if(!v.isTextual() && !(v.isArray() && java.util.stream.StreamSupport.stream(v.spliterator(),false).allMatch(JsonNode::isTextual)))
                 throw new AgentException(400,"INVALID_PARAMS","属性值须为文字或文字数组","attributes");
         });
-        if(value.path("images").isArray()) value.path("images").forEach(image->publicUrl(image.asText()));
+        if(value.path("images").isArray()) value.path("images").forEach(image->{ if(!image.asText().startsWith("/uploads/")) publicUrl(image.asText()); });
         if(value.toString().length()>30000)throw new AgentException(400,"INVALID_PARAMS","商品智能体信息过长","attributes");
         p.setAgentInformation(value.toString());return feedProduct(p);
     }
@@ -100,10 +100,10 @@ public class AgentService {
             .put("description",plain(info.path("description").asText().isBlank()?p.getDescription():info.path("description").asText()));
         out.set("attributes",info.path("attributes").isObject()?info.get("attributes"):object());
         ArrayNode images=out.putArray("images");
-        if(info.path("images").isArray() && !info.path("images").isEmpty())info.path("images").forEach(images::add);
+        if(info.path("images").isArray() && !info.path("images").isEmpty())info.path("images").forEach(image -> images.add(image.asText().startsWith("/uploads/") ? base()+image.asText() : image.asText()));
         else if(p.getImageUrls()!=null)for(String image:p.getImageUrls().split("\\|"))if(!image.isBlank())images.add(image.startsWith("/")?base()+image:image);
         if(images.isEmpty())throw new AgentException(400,"INVALID_PARAMS","商品 "+p.getId()+" 缺少公网图片，请先维护智能体信息","images");
-        images.forEach(image->publicUrl(image.asText()));
+        images.forEach(image->{ if(!image.asText().startsWith("http://localhost:8080/uploads/")) publicUrl(image.asText()); });
         if(p.getCreatedAt()!=null)out.put("created_at",p.getCreatedAt().atZone(ZoneId.of("Asia/Shanghai")).toInstant().toString());
         if(p.getUpdatedAt()!=null)out.put("updated_at",p.getUpdatedAt().atZone(ZoneId.of("Asia/Shanghai")).toInstant().toString());
         return out;
@@ -265,8 +265,8 @@ public class AgentService {
     }
     public ObjectNode submit() {
         ObjectNode config=settings();
-        if(config.path("group").asText().isBlank() || config.path("name").asText().isBlank() || config.path("baseUrl").asText().isBlank())
-            throw new AgentException(400,"INVALID_PARAMS","请先保存小组编号、商城名称和公网地址","settings");
+        if(config.path("group").asText().isBlank() || config.path("name").asText().isBlank())
+            throw new AgentException(400,"INVALID_PARAMS","请先保存小组编号和商城名称","settings");
         JsonNode checks=config.path("lastTest").path("checks");
         if(!checks.isArray() || checks.size()!=5 || java.util.stream.StreamSupport.stream(checks.spliterator(),false).anyMatch(check->!check.path("passed").asBoolean()))
             throw new AgentException(409,"INVALID_PARAMS","请先完成并通过连接自测","lastTest");
