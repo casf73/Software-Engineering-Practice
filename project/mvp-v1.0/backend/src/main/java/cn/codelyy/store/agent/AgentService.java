@@ -102,7 +102,6 @@ public class AgentService {
         ArrayNode images=out.putArray("images");
         if(info.path("images").isArray() && !info.path("images").isEmpty())info.path("images").forEach(image -> images.add(image.asText().startsWith("/uploads/") ? base()+image.asText() : image.asText()));
         else if(p.getImageUrls()!=null)for(String image:p.getImageUrls().split("\\|"))if(!image.isBlank())images.add(image.startsWith("/")?base()+image:image);
-        if(images.isEmpty())throw new AgentException(400,"INVALID_PARAMS","商品 "+p.getId()+" 缺少公网图片，请先维护智能体信息","images");
         images.forEach(image->{ if(!image.asText().startsWith("http://localhost:8080/uploads/")) publicUrl(image.asText()); });
         if(p.getCreatedAt()!=null)out.put("created_at",p.getCreatedAt().atZone(ZoneId.of("Asia/Shanghai")).toInstant().toString());
         if(p.getUpdatedAt()!=null)out.put("updated_at",p.getUpdatedAt().atZone(ZoneId.of("Asia/Shanghai")).toInstant().toString());
@@ -155,11 +154,13 @@ public class AgentService {
     }
     private Customer buyer(JsonNode body) {
         String email=body.path("email").asText().trim().toLowerCase(Locale.ROOT);
-        if(email.length()>254 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))throw new AgentException(400,"INVALID_PARAMS","请提供有效下单邮箱","buyer.email");
-        var found=db.createQuery("select c from Customer c where c.email = :email",Customer.class).setParameter("email",email).getResultList();
-        if(!found.isEmpty())return found.get(0);
+        if(!email.isEmpty()) {
+            if(email.length()>254 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))throw new AgentException(400,"INVALID_PARAMS","下单邮箱格式不正确","buyer.email");
+            var found=db.createQuery("select c from Customer c where c.email = :email",Customer.class).setParameter("email",email).getResultList();
+            if(!found.isEmpty())return found.get(0);
+        }
         Customer c=new Customer();String username="agent_"+UUID.randomUUID().toString().replace("-", "").substring(0,24);
-        c.setUsername(username);c.setUsernameKey(username);c.setEmail(email);c.setPhone(email.substring(0,Math.min(30,email.length())));
+        c.setUsername(username);c.setUsernameKey(username);c.setEmail(email.isEmpty()?null:email);c.setPhone(email.isEmpty()?"未提供":email.substring(0,Math.min(30,email.length())));
         c.setPasswordHash(PasswordHasher.hash(UUID.randomUUID().toString()));c.setAgentUnclaimed(true);db.persist(c);db.flush();return c;
     }
     public ObjectNode mutate(String kind,String id,String action,ObjectNode body) {
@@ -171,7 +172,7 @@ public class AgentService {
             error.order=value.path("order");throw error;
         }
         if(action.equals("cancel")) {
-            if(cart) { db.remove(db.find(AgentRecord.class,id));return object().put("id",id); }
+            if(cart) { ObjectNode snapshot=priced(value,true);db.remove(db.find(AgentRecord.class,id));return snapshot; }
             ObjectNode out=priced(value,false);out.put("status","canceled");store(id,kind,out,null);return out;
         }
         if(body.has("currency") && !body.path("currency").asText().equals("CNY"))throw new AgentException(400,"INVALID_PARAMS","币种必须为 CNY","currency");
@@ -187,7 +188,7 @@ public class AgentService {
         quantities(value.path("requested_lines"));
         if(cart) {
             if(id==null)value.put("expires_at",Instant.now().plusSeconds(86400).toString());
-            value.put("continue_url",base()+"/customer/cart");store(value.path("id").asText(),kind,value,Instant.parse(value.path("expires_at").asText()));return priced(value,true);
+            value.put("continue_url",base()+"/agent/cart/"+value.path("id").asText());store(value.path("id").asText(),kind,value,Instant.parse(value.path("expires_at").asText()));return priced(value,true);
         }
         value.put("status","in_progress");
         value.putArray("messages");
@@ -247,12 +248,13 @@ public class AgentService {
             .map(row->parse(row.payload)).sorted(Comparator.comparing((ObjectNode row)->row.path("time").asText()).reversed()).limit(50).toList();
     }
     public ObjectNode chatFacts(String productId) {
-        ObjectNode facts=object().put("售后流程","在已购买订单里按件发起售后，提交标题、描述与凭证图片，由商家协商处理退款、退货退款或换货。具体条件和时效如未记录，须联系卖家确认。");
+        ObjectNode facts=object().put("售后流程","在已购买订单里按件发起售后，提交标题、描述与凭证图片，由商家协商处理退款、退货退款或换货。具体条件和时效如未记录，须联系卖家确认。").put("售后入口",base()+"/customer/shop-orders");
         if(!productId.isBlank()) {
             Product p=product(productId);ObjectNode info=p.getAgentInformation()==null?object():parse(p.getAgentInformation());
             facts.put("商品",p.getName()).put("价格",p.getPrice()).put("库存",p.getStock()).put("可定制",p.isCustomizable()).put("商品描述",plain(p.getDescription()));
             facts.set("智能体信息",info);
-            if(p.getCustomizationOptions()!=null)facts.put("定制配置",p.getCustomizationOptions());
+            facts.set("定制配置",json.valueToTree(commerce.sellerCustomization(p.getId())));
+            if(p.isCustomizable())facts.put("定制链接",base()+"/customization?product="+p.getId());
         }
         return facts;
     }

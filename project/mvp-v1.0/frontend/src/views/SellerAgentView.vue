@@ -10,12 +10,12 @@
         <div class="stats"><div><small>接入检查</small><strong>{{ checks.filter(c => c.passed).length }} / 5</strong><small>最近一次自测</small></div><div><small>最近调用</small><strong>{{ calls.length }}</strong><small>已记录的调用</small></div><div><small>接入状态</small><strong>{{ settings.submitted ? '已准备' : '待准备' }}</strong><small>需在平台登记</small></div></div>
         <AppCard title="阶段进度"><div class="stages"><span>① 商品可发现</span><span>② 购物车</span><span>③ 结算下单</span><span>④ 商家智能体</span></div><p class="hint">可按需进行本机接口自测；各阶段以实际验收结果为准。</p></AppCard>
         <AppCard title="接入登记">
-          <el-alert title="接口联调使用本机后端地址，无需申请公网地址。" type="info" :closable="false" show-icon />
+          <el-alert title="本机自测使用本地地址；接入老师的平台时填写可访问的 HTTPS 地址。" type="info" :closable="false" show-icon />
           <el-form label-position="top" @submit.prevent="saveSettings">
             <el-form-item label="小组编号"><el-input v-model="settings.group" maxlength="80" /></el-form-item>
             <el-form-item label="商城名称"><el-input v-model="settings.name" maxlength="80" /></el-form-item>
-            <el-form-item label="本机接口地址"><el-input model-value="http://localhost:8080" readonly /></el-form-item>
-            <dl v-for="(path, label) in endpoints" :key="label"><dt>{{ label }}</dt><dd>http://localhost:8080{{ path }}</dd></dl>
+            <el-form-item label="商城对外 HTTPS 地址（本机测试可留空）"><el-input v-model="settings.baseUrl" placeholder="https://你的临时公网地址" /></el-form-item>
+            <dl v-for="(path, label) in endpoints" :key="label"><dt>{{ label }}</dt><dd>{{ settings.baseUrl || 'http://localhost:8080' }}{{ path }}</dd></dl>
             <el-form-item label="API Key"><el-input :model-value="settings.apiKey" type="password" show-password readonly /></el-form-item>
             <el-button @click="copy(settings.apiKey)">复制密钥</el-button>
             <el-button type="danger" plain @click="rotate">重置密钥</el-button>

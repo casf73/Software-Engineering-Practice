@@ -4,6 +4,7 @@ import { loadCustomerSession } from '../stores/customerSession'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/agent/cart/:id', name: 'agent-cart-view', component: () => import('../views/AgentCartView.vue') },
     { path: '/customer/shopping-agent', name: 'buyer-agent', component: () => import('../views/BuyerAgentView.vue'), meta: { customerOnly: true } },
     { path: '/customer/claim', name: 'agent-claim', component: () => import('../views/AgentClaimView.vue') },
     { path: '/customer/shop-orders/:id', name: 'agent-order-link', component: () => import('../views/AgentClaimView.vue') },

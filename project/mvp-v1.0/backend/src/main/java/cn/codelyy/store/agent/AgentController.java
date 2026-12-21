@@ -16,9 +16,18 @@ public class AgentController {
     @GetMapping("/.well-known/acp.json")
     public Map<String,Object> discovery(){
         String base=service.base();
-        return Map.of("protocol","ACP","versions",java.util.List.of("2026-11-19"),"transport",base.startsWith("https://")?"https":"http",
+        return Map.of("name",service.settings().path("name").asText("在线购物系统"),
+            "protocol",Map.of("name","acp","supported_versions",java.util.List.of("2026-11-19")),
+            "versions",java.util.List.of("2026-11-19"),"transports",java.util.List.of("rest"),
             "capabilities",Map.of("services",java.util.List.of("product_feed","carts","checkout")),
-            "endpoints",Map.of("product_feed",base+"/api/agent/feed","carts",base+"/carts","checkout",base+"/checkout_sessions","agent_chat",base+"/api/agent/chat"));
+            "endpoints",Map.of("product_feed",base+"/api/agent/feed","carts",base+"/carts",
+                "checkout_sessions",base+"/checkout_sessions","checkout",base+"/checkout_sessions","agent_chat",base+"/api/agent/chat"));
+    }
+    @GetMapping("/api/public/agent-carts/{id}")
+    public ObjectNode publicCart(@PathVariable String id){
+        ObjectNode result=service.read(id,true);
+        result.remove("buyer");
+        return result;
     }
     @GetMapping("/carts/{id}") public ObjectNode cart(@PathVariable String id){return service.read(id,true);}
     @GetMapping("/checkout_sessions/{id}") public ObjectNode session(@PathVariable String id){return service.read(id,false);}

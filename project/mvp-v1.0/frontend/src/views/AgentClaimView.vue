@@ -1,6 +1,7 @@
 <template>
   <section class="content-width">
     <PageHeader title="认领智能体订单" description="使用订单号与下单邮箱设置密码，接管后补全收货地址并支付。" />
+    <el-alert title="如果智能体下单时未提供邮箱，暂无法通过此页面认领，请联系卖家处理。" type="info" :closable="false" />
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <AppCard>
       <el-form label-position="top" @submit.prevent="claim">

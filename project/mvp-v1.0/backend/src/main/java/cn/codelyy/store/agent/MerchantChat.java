@@ -49,6 +49,10 @@ public class MerchantChat {
             if(response.statusCode()!=200)throw new IllegalStateException("模型调用失败");
             String answer=json.readTree(response.body()).path("choices").path(0).path("message").path("content").asText();
             if(answer.isBlank())throw new IllegalStateException("模型返回空答案");
+            if(question.matches("(?s).*(定制|刻字|印字|图案|刻印).*") && facts.path("可定制").asBoolean() && facts.hasNonNull("定制链接"))
+                answer += "\n\n[进入商品定制]("+facts.path("定制链接").asText()+")";
+            if(question.matches("(?s).*(售后|退货|退款|换货).*") && facts.hasNonNull("售后入口"))
+                answer += "\n\n[查看订单并申请售后]("+facts.path("售后入口").asText()+")";
             ObjectNode result=json.createObjectNode().put("answer",answer);ArrayNode references=result.putArray("products");
             if(!productId.isBlank())references.add(productId);
             service.saveConversation(session,body,result);return result;
