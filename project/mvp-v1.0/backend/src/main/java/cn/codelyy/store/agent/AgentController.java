@@ -43,6 +43,8 @@ public class AgentController {
     }
     @PostMapping("/api/agent/chat") public ResponseEntity<ObjectNode> chat(@RequestBody ObjectNode body,
             @RequestHeader(value="Idempotency-Key",required=false)String key){
+        // 商家答疑协议只要求鉴权，未携带幂等键的请求也必须正常处理。
+        if(key==null || key.isBlank())return ResponseEntity.ok(chat.ask(body));
         var response=service.execute("/api/agent/chat",key,body,()->chat.ask(body));
         return ResponseEntity.ok().header("Idempotent-Replayed",Boolean.toString(response.replayed())).body(response.value());
     }
