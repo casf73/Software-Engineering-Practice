@@ -4,6 +4,7 @@ import cn.codelyy.store.agent.AgentException;
 import cn.codelyy.store.agent.AgentService;
 import cn.codelyy.store.agent.MerchantChat;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,18 @@ class MerchantChatModelTest {
             assertEquals("97",result.path("products").get(0).asText());
             assertEquals("glm-z1-flash",json.readTree(sent.get()).path("model").asText());
         } finally { upstream.stop(0); }
+    }
+    @Test void deepseekUsesNonThinkingMode() throws Exception {
+        AtomicReference<String> sent=new AtomicReference<>();
+        HttpServer upstream=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        upstream.createContext("/",e->{sent.set(new String(e.getRequestBody().readAllBytes(),StandardCharsets.UTF_8));byte[] response="{\"choices\":[{\"message\":{\"content\":\"可以查看商品详情。\"}}]}".getBytes(StandardCharsets.UTF_8);e.getResponseHeaders().set("Content-Type","application/json; charset=utf-8");e.sendResponseHeaders(200,response.length);e.getResponseBody().write(response);e.close();});upstream.start();
+        try {
+            AgentService service=mock(AgentService.class);when(service.chatFacts("")).thenReturn(json.createObjectNode());
+            MerchantChat chat=new MerchantChat(service,json,"test-key","http://127.0.0.1:"+upstream.getAddress().getPort()+"/","deepseek-flash");
+            ObjectNode result=chat.ask(json.createObjectNode().put("session_id","test").put("question","咨询商品"));
+            assertEquals("可以查看商品详情。",result.path("answer").asText());
+            JsonNode request=json.readTree(sent.get());assertEquals("deepseek-flash",request.path("model").asText());assertEquals("disabled",request.path("thinking").path("type").asText());
+        } finally {upstream.stop(0);}
     }
     @Test void reportsModelBusyOnRateLimit() throws Exception {
         HttpServer upstream=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);

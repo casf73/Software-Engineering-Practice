@@ -67,6 +67,7 @@ public class MerchantChat {
         String productId=body.path("context").path("product_id").asText();
         ObjectNode facts=service.chatFacts(productId);
         ObjectNode request=json.createObjectNode().put("model",model).put("temperature",0.1).put("max_tokens",512).put("stream",false);
+        if (model.startsWith("deepseek-")) request.putObject("thinking").put("type", "disabled");
         ArrayNode messages=request.putArray("messages");
         messages.addObject().put("role","system").put("content","你是本商城商家答疑助手。仅依据提供的真实数据回答定制、售后和规格问题，不得编造价格、库存、工期、加价、尺寸或退换条件。缺少数据时明确无法确认并建议联系卖家。定制须回商城定制专区下单。引用事实如下："+facts);
         JsonNode history=body.path("context").path("history");
