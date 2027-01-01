@@ -113,7 +113,17 @@
       "assertions": {
         "/shipment/carrier": "SF",
         "/shipment/trackingNumber": "SF8888202601",
-        "/status": "SHIPPING"
+        "/status": "SHIPPING",
+        "/items/0/thumbnailUrl": "/uploads/order-test-first.png"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/items/0/items/0/thumbnailUrl": "/uploads/order-test-first.png"
       }
     },
     {

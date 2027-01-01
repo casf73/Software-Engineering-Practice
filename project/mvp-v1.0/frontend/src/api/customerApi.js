@@ -5,6 +5,4 @@ export const customerApi = {
   login: body => http.post('/customer/login', body),
   session: () => http.get('/customer/session'),
   logout: () => http.post('/customer/logout'),
-  orders: params => http.get('/customer/orders', { params }),
-  submitIntent: (id, body) => http.post(`/customer/products/${id}/intents`, body),
 }

@@ -1,0 +1,108 @@
+{
+  "id": "API-11-04",
+  "iteration": 4,
+  "title": "客户取消他人订单无效",
+  "designMethod": "权限隔离",
+  "endpoint": "POST /api/customer/shop-orders/{id}/cancel",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "bodyFile": "V6-地址02.json",
+      "capture": {
+        "v6address2": "/id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "p": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "other",
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "other",
+      "bodyFile": "V6-地址04.json",
+      "capture": {
+        "v6address4": "/id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${p}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "o": "/id"
+      },
+      "bodyFile": "V6-请求06.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${o}/payment",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "V6-支付06.json",
+      "assertions": {
+        "/status": "PAID"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${o}/cancel",
+      "status": 404,
+      "session": "other"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/products/${p}",
+      "status": 200,
+      "assertions": {
+        "/stock": 2,
+        "/status": "ON_SALE"
+      }
+    }
+  ],
+  "expected": "逐步核对HTTP状态、返回字段与业务结果",
+  "sourceHistoricalFixture": "tests/第四轮验收测试数据/单接口测试/API-11/第4个测试实例/instance.json",
+  "v6Changes": [
+    "先支付再推进旧订单回归",
+    "结算补充本人地址与渠道"
+  ]
+}

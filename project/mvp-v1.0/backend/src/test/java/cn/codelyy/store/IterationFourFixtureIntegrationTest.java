@@ -20,6 +20,7 @@ class IterationFourFixtureIntegrationTest extends FixtureTestSupport {
 
     @AfterEach
     void clearCommerceData() {
+        jdbc.update("delete from shipping_addresses");
         jdbc.update("delete from shop_order_events");
         jdbc.update("delete from shop_order_lines");
         jdbc.update("delete from shop_orders");
@@ -36,11 +37,11 @@ class IterationFourFixtureIntegrationTest extends FixtureTestSupport {
 
     private static Stream<Path> findFixtures(String group) throws Exception {
         for (Path path = Path.of("").toAbsolutePath(); path != null; path = path.getParent()) {
-            Path directory = path.resolve("tests").resolve("第四轮验收测试数据").resolve(group);
+            Path directory = path.resolve("tests").resolve("第六轮功能退役").resolve("第四轮保留功能回归").resolve(group);
             if (Files.isDirectory(directory)) {
                 try (Stream<Path> files = Files.walk(directory)) {
                     return files.filter(file -> file.getFileName().toString().equals("instance.json"))
-                        .sorted().toList().stream();
+                        .filter(RetirementScope::isActive).sorted().toList().stream();
                 }
             }
         }

@@ -1,0 +1,758 @@
+[
+  {
+    "id": "U07-01",
+    "path": "tests/验收测试数据/功能测试/U07/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-02",
+    "path": "tests/验收测试数据/功能测试/U07/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-03",
+    "path": "tests/验收测试数据/功能测试/U07/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-04",
+    "path": "tests/验收测试数据/功能测试/U07/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-05",
+    "path": "tests/验收测试数据/功能测试/U07/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-06",
+    "path": "tests/验收测试数据/功能测试/U07/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-07",
+    "path": "tests/验收测试数据/功能测试/U07/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U07-08",
+    "path": "tests/验收测试数据/功能测试/U07/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-01",
+    "path": "tests/验收测试数据/功能测试/U06/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-02",
+    "path": "tests/验收测试数据/功能测试/U06/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-03",
+    "path": "tests/验收测试数据/功能测试/U06/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-04",
+    "path": "tests/验收测试数据/功能测试/U06/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-05",
+    "path": "tests/验收测试数据/功能测试/U06/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-06",
+    "path": "tests/验收测试数据/功能测试/U06/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-07",
+    "path": "tests/验收测试数据/功能测试/U06/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U06-08",
+    "path": "tests/验收测试数据/功能测试/U06/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-01",
+    "path": "tests/验收测试数据/功能测试/U05/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-02",
+    "path": "tests/验收测试数据/功能测试/U05/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-03",
+    "path": "tests/验收测试数据/功能测试/U05/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-04",
+    "path": "tests/验收测试数据/功能测试/U05/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-05",
+    "path": "tests/验收测试数据/功能测试/U05/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-06",
+    "path": "tests/验收测试数据/功能测试/U05/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-07",
+    "path": "tests/验收测试数据/功能测试/U05/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U05-08",
+    "path": "tests/验收测试数据/功能测试/U05/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-01",
+    "path": "tests/验收测试数据/功能测试/U04/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-02",
+    "path": "tests/验收测试数据/功能测试/U04/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-03",
+    "path": "tests/验收测试数据/功能测试/U04/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-04",
+    "path": "tests/验收测试数据/功能测试/U04/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-05",
+    "path": "tests/验收测试数据/功能测试/U04/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-06",
+    "path": "tests/验收测试数据/功能测试/U04/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-07",
+    "path": "tests/验收测试数据/功能测试/U04/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U04-08",
+    "path": "tests/验收测试数据/功能测试/U04/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-01",
+    "path": "tests/验收测试数据/功能测试/U03/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-02",
+    "path": "tests/验收测试数据/功能测试/U03/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-03",
+    "path": "tests/验收测试数据/功能测试/U03/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-04",
+    "path": "tests/验收测试数据/功能测试/U03/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-05",
+    "path": "tests/验收测试数据/功能测试/U03/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-06",
+    "path": "tests/验收测试数据/功能测试/U03/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-07",
+    "path": "tests/验收测试数据/功能测试/U03/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U03-08",
+    "path": "tests/验收测试数据/功能测试/U03/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-01",
+    "path": "tests/验收测试数据/功能测试/U02/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-02",
+    "path": "tests/验收测试数据/功能测试/U02/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-03",
+    "path": "tests/验收测试数据/功能测试/U02/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-04",
+    "path": "tests/验收测试数据/功能测试/U02/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-05",
+    "path": "tests/验收测试数据/功能测试/U02/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-06",
+    "path": "tests/验收测试数据/功能测试/U02/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-07",
+    "path": "tests/验收测试数据/功能测试/U02/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U02-08",
+    "path": "tests/验收测试数据/功能测试/U02/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-01",
+    "path": "tests/验收测试数据/功能测试/U01/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-02",
+    "path": "tests/验收测试数据/功能测试/U01/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-03",
+    "path": "tests/验收测试数据/功能测试/U01/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-04",
+    "path": "tests/验收测试数据/功能测试/U01/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-05",
+    "path": "tests/验收测试数据/功能测试/U01/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-06",
+    "path": "tests/验收测试数据/功能测试/U01/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-07",
+    "path": "tests/验收测试数据/功能测试/U01/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "U01-08",
+    "path": "tests/验收测试数据/功能测试/U01/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-28",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-28/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-27",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-27/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-26",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-26/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-24",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-24/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-23",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-23/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-22",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-22/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-21",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-21/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-20",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-20/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-18",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-18/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-15",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-15/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-12",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-12/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-10",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-10/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-09",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-09/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-08",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-08/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-07",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-07/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-06",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-06/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-05",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-05/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-04",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-04/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-03",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-03/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-02",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-02/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "RG-01",
+    "path": "tests/第五轮验收测试数据/回归测试/功能测试/RG-01/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F01",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F02",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F03",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F04",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F05",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F06",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F07",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R202-F08",
+    "path": "tests/第二轮验收测试数据/功能测试/R202/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F01",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F02",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F03",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F04",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F05",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F06",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F07",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R201-F08",
+    "path": "tests/第二轮验收测试数据/功能测试/R201/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R308-F04",
+    "path": "tests/第三轮验收测试数据/功能测试/R308/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F01",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F02",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F03",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F04",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F05",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F06",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F07",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R307-F08",
+    "path": "tests/第三轮验收测试数据/功能测试/R307/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F01",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F02",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F03",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F04",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F05",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F06",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F07",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R306-F08",
+    "path": "tests/第三轮验收测试数据/功能测试/R306/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F01",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F02",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F03",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F04",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F05",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F06",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F07",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R303-F08",
+    "path": "tests/第三轮验收测试数据/功能测试/R303/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F01",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第1个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F02",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第2个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F03",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第3个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F04",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第4个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F05",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第5个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F06",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第6个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F07",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第7个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  },
+  {
+    "id": "R301-F08",
+    "path": "tests/第三轮验收测试数据/功能测试/R301/第8个测试实例/instance.json",
+    "status": "已停用（随 V6.0 功能退役）",
+    "items": "#1–13、#33"
+  }
+]

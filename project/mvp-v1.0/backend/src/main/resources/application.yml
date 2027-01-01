@@ -6,6 +6,8 @@ server:
         http-only: true
         same-site: lax
 spring:
+  config:
+    import: optional:file:./data/agent-model.properties
   jackson:
     deserialization:
       accept-float-as-int: false
@@ -30,3 +32,8 @@ app:
     password: "123456"
   upload-directory: ./data/uploads
   allowed-origin: http://localhost:5173
+
+  agent:
+    model-key: ${ZHIPU_API_KEY:}
+    model-url: ${ZHIPU_API_URL:https://open.bigmodel.cn/api/paas/v4/chat/completions}
+    model-name: ${ZHIPU_MODEL:glm-4-flash-250414}

@@ -6,7 +6,6 @@ import cn.codelyy.store.api.CommerceModels.*;
 import cn.codelyy.store.commerce.ShopOrder.Status;
 import cn.codelyy.store.commerce.ShoppingEntry.Kind;
 import cn.codelyy.store.domain.*;
-import cn.codelyy.store.repository.IntentRepository;
 import cn.codelyy.store.repository.ProductRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,7 +23,6 @@ import java.util.*;
 public class CommerceService {
     private final EntityManager db;
     private final ProductRepository products;
-    private final IntentRepository intents;
 
     private final ObjectMapper mapper;
     private static final CustomOptions DEFAULT_OPTIONS = new CustomOptions(
@@ -35,11 +33,10 @@ public class CommerceService {
                     new CustomChoice("森林绿", "forest")),
             true, "");
 
-    public CommerceService(EntityManager db, ProductRepository products, IntentRepository intents,
+    public CommerceService(EntityManager db, ProductRepository products,
                            ObjectMapper mapper) {
         this.db = db;
         this.products = products;
-        this.intents = intents;
         this.mapper = mapper;
     }
 
@@ -144,8 +141,10 @@ public class CommerceService {
             query.setParameter("id", customerId);
             count.setParameter("id", customerId);
         }
-        return new PageView<>(query.setFirstResult(page * size).setMaxResults(size)
-                .getResultList().stream().map(this::view).toList(), count.getSingleResult(), page, size);
+        List<ShopOrder> rows = query.setFirstResult(page * size).setMaxResults(size).getResultList();
+        Map<Long, String> thumbnails = orderThumbnails(rows);
+        return new PageView<>(rows.stream().map(order -> view(order, thumbnails)).toList(),
+                count.getSingleResult(), page, size);
     }
 
     public Order advance(Long id, Status next) {
@@ -163,7 +162,7 @@ public class CommerceService {
         if (order.status == Status.CANCELLED) return view(order);
         if (order.status == Status.COMPLETED || (customerId != null && order.status == Status.SHIPPING))
             throw ApiException.conflict("订单当前不可取消");
-        if (order.status != Status.PENDING_PAYMENT) {
+        if (order.status != Status.PENDING_PAYMENT || order.agentStockReserved) {
             var cases = supportCases(order.id);
             for (var line : sortedLines(order)) {
                 int index = order.items.indexOf(line);
@@ -175,10 +174,48 @@ public class CommerceService {
             cases.stream().filter(s -> s.status != SupportStatus.COMPLETED && s.status != SupportStatus.CANCELLED)
                     .forEach(s -> s.move(SupportStatus.CANCELLED));
         }
+        order.agentStockReserved = false;
         order.changeStatus(Status.CANCELLED);
         return view(order);
     }
 
+
+    public Order createAgentOrder(Long customerId, String sessionId, java.util.Map<Long,Integer> quantities) {
+        Customer customer = lockCustomer(customerId);
+        ShopOrder order = new ShopOrder(customer, sessionId, "agent:" + sessionId);
+        order.source = "AGENT";
+        order.checkoutSessionId = sessionId;
+        order.changeStatus(Status.PENDING_PAYMENT);
+        for (Long productId : quantities.keySet().stream().sorted().toList()) {
+            Product product = lockProduct(productId);
+            int quantity = quantities.get(productId);
+            reserve(product, quantity);
+            order.addLine(product, quantity, null);
+        }
+        order.agentStockReserved = true;
+        db.persist(order);
+        db.flush();
+        return view(order);
+    }
+
+    public Order completeAgentAddress(Long id, Long customerId, Long addressId) {
+        ShopOrder order = lockOrder(id);
+        checkOrderOwner(order, customerId);
+        if (!"AGENT".equals(order.source) || order.status != Status.PENDING_PAYMENT)
+            throw ApiException.conflict("只有待支付的智能体订单可补全地址");
+        Address address = address(customerId, addressId).view();
+        order.deliveryRecipient = address.recipient();
+        order.deliveryPhone = address.phone();
+        order.deliveryRegion = address.region();
+        order.deliveryDetail = address.detail();
+        return view(order);
+    }
+
+    public Customer agentOrderOwner(Long id) {
+        ShopOrder order = lockOrder(id);
+        if (!"AGENT".equals(order.source)) throw ApiException.notFound("智能体订单不存在");
+        return order.customer;
+    }
 
     @Transactional(readOnly=true)
     public Order order(Long id, Long customerId) {
@@ -234,16 +271,21 @@ public class CommerceService {
         if (order.paidAt != null && order.status != Status.CANCELLED) return view(order);
         if (order.status != Status.PENDING_PAYMENT) throw ApiException.conflict("该订单当前不可支付");
         if (!order.createdAt.plusHours(24).isAfter(LocalDateTime.now())) {
-            order.changeStatus(Status.CANCELLED);
-            return view(order);
+            return cancel(id, customerId);
         }
+        if (order.source != null && order.source.equals("AGENT") && order.deliveryRecipient == null)
+            throw ApiException.conflict("请先补全收货地址");
+        if (order.channel == null && request.channel() == null) throw ApiException.badRequest("请选择支付方式");
         // 验收用模拟渠道；只有确认成功时才写支付流水并扣库存。
         if (request.result() == PaymentResult.SUCCESS) {
-            for (var line : sortedLines(order)) reserve(lockProduct(line.productId), line.quantity);
+            if (!order.agentStockReserved) {
+                for (var line : sortedLines(order)) reserve(lockProduct(line.productId), line.quantity);
+            }
             order.paymentReference = "SIM-" + UUID.randomUUID();
             order.paidAt = LocalDateTime.now();
             order.changeStatus(Status.PAID);
         }
+        if (request.channel() != null) order.channel = request.channel();
         order.lastPaymentResult = request.result();
         return view(order);
     }
@@ -255,7 +297,7 @@ public class CommerceService {
                 .setParameter("status", Status.PENDING_PAYMENT).setParameter("cutoff", cutoff).setMaxResults(100).getResultList();
         for (Long id : ids) {
             var order = lockOrder(id);
-            if (order.status == Status.PENDING_PAYMENT && !order.createdAt.isAfter(cutoff)) order.changeStatus(Status.CANCELLED);
+            if (order.status == Status.PENDING_PAYMENT && !order.createdAt.isAfter(cutoff)) cancel(id, null);
         }
     }
 
@@ -430,11 +472,6 @@ public class CommerceService {
         if (product.getStock() == 0) {
             product.setStatus(ProductStatus.DELISTED);
             product.setOrderSoldOut(true);
-            product.setActiveSlot(null);
-            for (var intent : intents.findByProductIdAndStatusOrderByQueueAtAscIdAsc(product.getId(), IntentStatus.WAITING)) {
-                intent.setStatus(IntentStatus.TRADE_FAILED);
-                intent.setPasscode(null);
-            }
         }
     }
 
@@ -500,23 +537,43 @@ public class CommerceService {
 
     private Item view(ShoppingEntry row) {
         Product product = row.product;
-        String images = product.getImageUrls();
-        int separator = images == null ? -1 : images.indexOf('|');
-        String thumbnail = separator < 0 ? images : images.substring(0, separator);
         return new Item(product.getId(), product.getName(), product.getPrice(), product.getStock(),
-                product.getStatus(), row.quantity, thumbnail == null || thumbnail.isBlank() ? null : thumbnail);
+                product.getStatus(), row.quantity, firstImage(product.getImageUrls()));
+    }
+
+    private String firstImage(String images) {
+        if (images == null) return null;
+        int separator = images.indexOf('|');
+        String thumbnail = separator < 0 ? images : images.substring(0, separator);
+        return thumbnail.isBlank() ? null : thumbnail;
+    }
+
+    private Map<Long, String> orderThumbnails(List<ShopOrder> orders) {
+        List<Long> productIds = orders.stream().flatMap(order -> order.items.stream())
+                .map(line -> line.productId).distinct().toList();
+        Map<Long, String> thumbnails = new HashMap<>();
+        if (!productIds.isEmpty()) {
+            for (Product product : products.findAllById(productIds)) {
+                thumbnails.put(product.getId(), firstImage(product.getImageUrls()));
+            }
+        }
+        return thumbnails;
     }
 
     private Order view(ShopOrder order) {
+        return view(order, orderThumbnails(List.of(order)));
+    }
+
+    private Order view(ShopOrder order, Map<Long, String> thumbnails) {
         return new Order(order.id, order.status, order.total, order.createdAt, order.customer.getUsername(),
                 order.items.stream().map(line -> new OrderLine(line.productId, line.name, line.unitPrice,
-                        line.quantity, line.design(), line.artisanName)).toList(),
+                        line.quantity, line.design(), line.artisanName, thumbnails.get(line.productId))).toList(),
                 order.timeline.stream().map(event -> new Event(event.status, event.time)).toList(),
-                order.channel == null ? null : order.createdAt.plusHours(24),
-                order.channel == null ? null : new Delivery(order.deliveryRecipient, order.deliveryPhone, order.deliveryRegion, order.deliveryDetail),
+                order.status == Status.PENDING_PAYMENT || order.channel != null ? order.createdAt.plusHours(24) : null,
+                order.deliveryRecipient == null ? null : new Delivery(order.deliveryRecipient, order.deliveryPhone, order.deliveryRegion, order.deliveryDetail),
                 order.channel == null ? null : new Payment(order.channel, order.total, order.paymentReference,
                         order.paidAt, order.lastPaymentResult, refunded(order), order.refundedAt),
-                order.carrier == null ? null : new Shipment(order.carrier, order.trackingNumber, order.shippedAt));
+                order.carrier == null ? null : new Shipment(order.carrier, order.trackingNumber, order.shippedAt), order.source == null ? "WEB" : order.source, order.checkoutSessionId);
     }
 
     private CustomSettings settings(Product product) {

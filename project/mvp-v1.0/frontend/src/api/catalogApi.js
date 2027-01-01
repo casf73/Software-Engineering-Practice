@@ -5,5 +5,4 @@ export const catalogApi = {
  hotSearches: () => http.get('/public/product-search/hot'),
  product: (id) => http.get('/public/products/' + id),
  categories: () => http.get('/public/categories'),
- submit: (id, payload) => http.post(`/public/products/${id}/intents`, payload),
 }

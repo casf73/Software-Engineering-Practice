@@ -22,10 +22,7 @@ class Api39Test extends SingleApiTestSupport {
  void case03() throws Exception {
   var p=product();var data=productBody();data.put("price",0);put("/api/seller/products/current",s,data,400);unchanged(p);
  }
- @Test @DisplayName("API-39-04 交易中禁止编辑")
- void case04() throws Exception {
-  var p=product();var i=intent(p);trading(p,i);put("/api/seller/products/current",s,productBody(),409);unchanged(p);unchanged(i);
- }
+
  @Test @DisplayName("API-39-05 未登录编辑")
  void case05() throws Exception {
   var p=product();put("/api/seller/products/current",null,productBody(),401);unchanged(p);

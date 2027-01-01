@@ -1,0 +1,86 @@
+{
+  "id": "R403-08",
+  "iteration": 4,
+  "title": "分页为空时总数正常",
+  "designMethod": "边界值",
+  "endpoint": null,
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/seller/login",
+      "status": 200,
+      "saveSession": "seller",
+      "bodyFile": "请求数据01.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/register",
+      "status": 201,
+      "saveSession": "buyer",
+      "bodyFile": "请求数据02.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/addresses",
+      "status": 201,
+      "session": "buyer",
+      "bodyFile": "V6-地址02.json",
+      "capture": {
+        "v6address2": "/id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/products",
+      "status": 201,
+      "session": "seller",
+      "capture": {
+        "p": "/id"
+      },
+      "bodyFile": "请求数据03.json"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer/cart/${p}",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "请求数据04.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/checkout",
+      "status": 201,
+      "session": "buyer",
+      "capture": {
+        "o": "/id"
+      },
+      "bodyFile": "V6-请求05.json"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer/shop-orders/${o}/payment",
+      "status": 200,
+      "session": "buyer",
+      "bodyFile": "V6-支付05.json",
+      "assertions": {
+        "/status": "PAID"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer/shop-orders?page=1&size=1",
+      "status": 200,
+      "session": "buyer",
+      "assertions": {
+        "/items": [],
+        "/total": 1
+      }
+    }
+  ],
+  "expected": "逐步核对HTTP状态、返回字段与业务结果",
+  "sourceHistoricalFixture": "tests/第四轮验收测试数据/综合接口测试/R403/第8个测试实例/instance.json",
+  "v6Changes": [
+    "先支付再推进旧订单回归",
+    "结算补充本人地址与渠道"
+  ]
+}

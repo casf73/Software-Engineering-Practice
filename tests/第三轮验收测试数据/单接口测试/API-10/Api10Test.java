@@ -10,10 +10,7 @@ import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.*;
 /** 客户注册: POST /api/customer/register */
 class Api10Test extends SingleApiTestSupport {
- @Test @DisplayName("API-10-01 合法注册自动登录")
- void case01() throws Exception {
-  var data=registration();data.put("username","buyer01");var r=post("/api/customer/register",null,data,201);eq(r,"/authenticated",true);eq(r,"/customer/username","buyer01");eq(r,"/customer/phone","13800000001");eq(r,"/customer/defaultLocation","学校南门");noSecrets(r);assertTrue(customers.existsByUsernameKey("buyer01"));
- }
+
  @Test @DisplayName("API-10-02 用户名低于下界")
  void case02() throws Exception {
   var data=registration();data.put("username","ab");long before=customers.count();post("/api/customer/register",null,data,400);assertEquals(before,customers.count());

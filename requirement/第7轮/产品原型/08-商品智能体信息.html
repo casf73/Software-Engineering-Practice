@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品智能体信息 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link is-active" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="seller-layout">
+  <aside class="sidebar">
+    <div class="sidebar__title">卖家工作台</div>
+    <a class="menu-item" href="#">概览</a>
+    <a class="menu-item" href="#">商品管理</a>
+    <a class="menu-item is-active" href="08-商品智能体信息.html">商品智能体信息</a>
+    <a class="menu-item" href="#">分类管理</a>
+    <a class="menu-item" href="#">客户管理</a>
+    <a class="menu-item" href="#">订单与发货</a>
+    <a class="menu-item" href="#">售后管理</a>
+    <div class="sidebar__divider"></div>
+    <a class="menu-item" href="07-卖家-智能体接入.html">智能体接入</a>
+    <a class="menu-item" href="09-接入自测.html">接口联调</a>
+  </aside>
+
+  <div>
+    <div class="page-heading">
+      <div><h1>商品智能体信息</h1><p class="page-desc">这里维护的内容会直接进入商品 feed。描述与属性越完整、越结构化，商品越容易被智能体检索到并用于作答。</p></div>
+      <div class="heading-actions"><a class="btn" href="07-卖家-智能体接入.html">接入设置</a></div>
+    </div>
+
+    <div class="alert alert--info">
+      <i class="alert__icon">i</i>
+      <div><strong>信息残缺的商品会被智能体「看不见」</strong><br>feed 只输出纯文本描述与结构化属性；未维护时按商品名称、分类与富文本描述自动派生，可能不足以支撑检索与答疑。</div>
+    </div>
+
+    <div class="agent-layout">
+      <div>
+        <div class="card">
+          <div class="card__header"><h2>基本信息</h2><span class="tag tag--success">在售</span></div>
+          <div class="card__body">
+            <div class="form-grid">
+              <div class="field"><label>商品</label><select class="select"><option>手作木牌 · 榉木（1001）</option><option>手作书签 · 胡桃木（1004）</option><option>粗陶茶杯（1003）</option></select></div>
+              <div class="field"><label>SKU</label><input class="input" value="WOOD-PLAQUE-01"><p class="field-hint">可选，用于内部对码；对外引用仍以商品 id 为准。</p></div>
+            </div>
+
+            <div class="field">
+              <label>纯文本描述</label>
+              <textarea class="textarea">榉木整料手作木牌，尺寸 15 × 6 cm，厚 8 mm。可免费刻字 8 字以内，刻字增加 3 天工期。表面木蜡油处理，可用干布擦拭，避免长时间浸水与暴晒。</textarea>
+              <p class="field-hint">feed 中不输出 HTML 标签；富文本详情仍在商品详情页展示。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><h2>结构化属性</h2><button class="btn btn--sm">新增属性</button></div>
+          <div class="card__body">
+            <div class="kv-list">
+              <div class="kv-row"><input class="input" value="材质"><input class="input" value="榉木"><button class="kv-del">×</button></div>
+              <div class="kv-row"><input class="input" value="尺寸"><input class="input" value="15 × 6 cm"><button class="kv-del">×</button></div>
+              <div class="kv-row"><input class="input" value="厚度"><input class="input" value="8 mm"><button class="kv-del">×</button></div>
+              <div class="kv-row"><input class="input" value="工艺"><input class="input" value="整料手作、木蜡油"><button class="kv-del">×</button></div>
+              <div class="kv-row"><input class="input" value="可刻字"><input class="input" value="是，8 字以内免费"><button class="kv-del">×</button></div>
+              <div class="kv-row"><input class="input" value="工期"><input class="input" value="刻字加 3 天"><button class="kv-del">×</button></div>
+            </div>
+            <p class="field-hint">键名建议使用买家会说的词（材质、尺寸、容量、工期），值保持简短、可被直接引用。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><h2>图片地址</h2><span class="muted small">公网 HTTPS</span></div>
+          <div class="card__body">
+            <div class="field"><label>主图</label><input class="input" value="https://cdn.example.com/products/wood-plaque-01.jpg"></div>
+            <div class="field"><label>细节图</label><input class="input" value="https://cdn.example.com/products/wood-plaque-01-detail.jpg"></div>
+            <div class="check-list">
+              <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>可公网访问</strong><small>两个地址均返回 200，且为 HTTPS。</small></div></div>
+              <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>非内网地址</strong><small>未使用 localhost、127.0.0.1 或内网网段。</small></div></div>
+            </div>
+          </div>
+          <div class="card__footer">
+            <div class="btn-row">
+              <button class="btn btn--primary">保存</button>
+              <button class="btn">按既有字段重新派生</button>
+              <span class="muted small">保存后下一次 feed 请求即生效</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card__header"><h2>feed 预览</h2><span class="muted small">GET /api/agent/feed</span></div>
+          <div class="card__body">
+<pre class="code">{
+  <span class="k">"id"</span>: <span class="s">"1001"</span>,
+  <span class="k">"sku"</span>: <span class="s">"WOOD-PLAQUE-01"</span>,
+  <span class="k">"name"</span>: <span class="s">"手作木牌 · 榉木"</span>,
+  <span class="k">"price"</span>: <span class="n">6800</span>,
+  <span class="k">"stock"</span>: <span class="n">12</span>,
+  <span class="k">"category"</span>: <span class="s">"木作 / 摆件"</span>,
+  <span class="k">"description"</span>: <span class="s">"榉木整料手作木牌……"</span>,
+  <span class="k">"images"</span>: [
+    <span class="s">"https://cdn.example.com/…-01.jpg"</span>,
+    <span class="s">"https://cdn.example.com/…-detail.jpg"</span>
+  ],
+  <span class="k">"attributes"</span>: {
+    <span class="k">"材质"</span>: <span class="s">"榉木"</span>,
+    <span class="k">"尺寸"</span>: <span class="s">"15 × 6 cm"</span>,
+    <span class="k">"可刻字"</span>: <span class="s">"是，8 字以内免费"</span>
+  }
+}</pre>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <strong>变体与 SKU</strong>
+          <p>本项目商品均为单一可下单单位，没有颜色或尺寸变体，因此不需要拆分。若以后出现变体，必须拆成独立商品 id，否则下单时无法指定规格。</p>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card__header"><h2>字段要求</h2></div>
+          <div class="card__body">
+            <div class="check-list">
+              <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>id / name / price / stock</strong><small>必填，price 为整数分，stock 为真实库存。</small></div></div>
+              <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>description</strong><small>纯文本，不含 HTML 标签。</small></div></div>
+              <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>images</strong><small>至少 1 张，公网 HTTPS 绝对地址。</small></div></div>
+              <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>attributes</strong><small>键值对象，值可为字符串或字符串数组。</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>/seller/dashboard · 商品编辑新增页签</code></span></div><div class="proto-nav"><a href="07-卖家-智能体接入.html">← 上一页</a><a href="index.html">原型总览</a><a href="09-接入自测.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

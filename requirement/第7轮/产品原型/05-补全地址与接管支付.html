@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>补全地址与接管支付 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link is-active" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>补全地址并支付</h1><p class="page-desc">智能体下单时未提供收货地址与支付方式。买家在此认领账号、补齐地址，再完成支付。</p></div>
+  <div class="heading-actions"><a class="btn" href="04-我的订单.html">返回订单</a></div>
+</div>
+
+<div class="steps">
+  <span class="step is-current">认领账号</span>
+  <span class="step">补全收货地址</span>
+  <span class="step">选择支付方式</span>
+  <span class="step">支付完成</span>
+</div>
+
+<div class="agent-layout">
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>订单摘要</h2><span class="tag tag--warning">待支付</span></div>
+      <div class="card__body">
+        <dl class="dl">
+          <div><dt>订单号</dt><dd><strong>ORD-2026-0041</strong></dd></div>
+          <div><dt>商品</dt><dd>手作木牌 × 1、手作书签 × 1</dd></div>
+          <div><dt>金额</dt><dd class="price price--sm">¥86.00</dd></div>
+          <div><dt>来源</dt><dd><span class="tag tag--info">智能体</span></dd></div>
+          <div><dt>下单邮箱</dt><dd>mjw@example.com</dd></div>
+          <div><dt>支付剩余</dt><dd><span class="countdown">23:41:08</span></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>第一步 · 认领账号</h2><span class="muted small">订单号 + 下单邮箱</span></div>
+      <div class="card__body">
+        <div class="alert alert--info">
+          <i class="alert__icon">i</i>
+          <div>这笔订单由智能体以 <strong>mjw@example.com</strong> 下单，商城已创建对应账号但尚未设置密码。设置密码后即可接管，后续订单、物流与售后都在这个账号下。</div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>订单号</label><input class="input" value="ORD-2026-0041" disabled></div>
+          <div class="field"><label>下单邮箱</label><input class="input" value="mjw@example.com" disabled></div>
+          <div class="field"><label>设置登录密码</label><input class="input" type="password" value="········"></div>
+          <div class="field"><label>确认密码</label><input class="input" type="password" value="········"></div>
+        </div>
+        <p class="field-hint">已有商城账号？<a class="link" href="#">直接登录后绑定订单</a>。接管后用户名与手机号可在「我的购买」中补全。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>第二步 · 补全收货地址</h2><span class="muted small">补全后方可支付</span></div>
+      <div class="card__body">
+        <div class="form-grid">
+          <div class="field"><label>收货人</label><input class="input" value="麻津午"></div>
+          <div class="field"><label>手机号</label><input class="input" value="138 0000 6021"></div>
+          <div class="field"><label>所在地区</label><input class="input" value="江苏省 南京市 玄武区"></div>
+          <div class="field"><label>详细地址</label><input class="input" value="××路 12 号 3 栋 501"></div>
+        </div>
+        <label class="checkbox"><input type="checkbox" checked>保存为默认收货地址</label>
+        <p class="field-hint">补地址只影响履约信息，不改变订单商品与金额。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>第三步 · 选择支付方式</h2><span class="muted small">四选一，不支持组合支付</span></div>
+      <div class="card__body">
+        <div class="pay-methods">
+          <label class="pay-method"><input type="radio" name="pay" checked><span class="pay-method__icon">卡</span><span class="pay-method__body"><strong>银行卡支付</strong><small>储蓄卡</small></span></label>
+          <label class="pay-method"><input type="radio" name="pay"><span class="pay-method__icon">信</span><span class="pay-method__body"><strong>信用卡支付</strong><small>常见信用卡</small></span></label>
+          <label class="pay-method"><input type="radio" name="pay"><span class="pay-method__icon">支</span><span class="pay-method__body"><strong>支付宝支付</strong><small>扫码或跳转</small></span></label>
+          <label class="pay-method"><input type="radio" name="pay"><span class="pay-method__icon">微</span><span class="pay-method__body"><strong>微信支付</strong><small>扫码或跳转</small></span></label>
+        </div>
+
+        <div class="amount-line">
+          <span class="muted">应付金额</span>
+          <span class="price">¥86.00</span>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn btn--primary btn--lg" href="04-我的订单.html">保存并支付 ¥86.00</a>
+          <a class="btn" href="04-我的订单.html">稍后支付</a>
+        </div>
+        <p class="inline-note" style="margin-top:10px">原型演示：点击后回到订单列表，订单状态变为「已支付」。真实支付结果以渠道返回为准，退款原路退回。</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="rule-card">
+      <strong>为什么需要「接管」</strong>
+      <p>协议只给到买家邮箱，没有商城账号。为了让买家能自己支付、查物流、发起售后，订单必须落到一个可登录账号上；接管就是给这个账号设置密码。</p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card__header"><h2>页面校验规则</h2></div>
+      <div class="card__body">
+        <div class="check-list">
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>缺地址不可支付</strong><small>未补全地址时，支付按钮不可用，并提示原因。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>邮箱必须与下单邮箱一致</strong><small>不一致时不允许接管，避免订单被他人认领。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>一个订单只能支付一次</strong><small>重复提交按既有幂等规则处理，不重复扣款。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>金额不可修改</strong><small>补地址不改变金额，也不叠加运费与优惠。</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>超时与取消</h2></div>
+      <div class="card__body">
+        <p class="inline-note">订单 24 小时内未支付将自动取消，并按既有规则回补库存。取消只作用于订单，结算会话保持 completed，不会重新开启。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>本轮接口调用</h2></div>
+      <div class="card__body card__body--flush">
+        <div class="trace">
+          <div class="trace__item"><span class="trace__no">1</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--get">GET</span><span class="trace__path">/api/customer/shop-orders/41</span><span class="trace__status">200</span></div><div class="trace__meta">读取订单，返回来源、地址与支付状态</div></div></div>
+          <div class="trace__item"><span class="trace__no">2</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/api/customer/claim</span><span class="trace__status">200</span></div><div class="trace__meta">订单号 + 邮箱认领，设置密码</div></div></div>
+          <div class="trace__item"><span class="trace__no">3</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--put">PUT</span><span class="trace__path">/api/customer/addresses</span><span class="trace__status">200</span></div><div class="trace__meta">保存收货地址并回填订单</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>/customer/shop-orders/:id/pay（新增补地址与认领）</code></span></div><div class="proto-nav"><a href="04-我的订单.html">← 上一页</a><a href="index.html">原型总览</a><a href="06-商家智能体答疑.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

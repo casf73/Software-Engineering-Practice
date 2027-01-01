@@ -26,8 +26,5 @@ class Api42Test extends SingleApiTestSupport {
  void case04() throws Exception {
   var p=product();post("/api/seller/products/current/delist",b,null,401);unchanged(p);
  }
- @Test @DisplayName("API-42-05 下架结束等待")
- void case05() throws Exception {
-  var p=product();var i=intent(p);post("/api/seller/products/current/delist",s,null,204);assertEquals(IntentStatus.PRODUCT_DELISTED,reload(i).getStatus());assertNull(reload(i).getPasscode());get("/api/public/intents/"+i.getPasscode(),null,404);
- }
+
 }

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商家智能体答疑 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link is-active" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>商家智能体答疑</h1><p class="page-desc">商家智能体被平台智能体转接来回答深度问题：定制、售后、规格细节。答案只基于本商城的商品与政策数据。</p></div>
+  <div class="heading-actions"><a class="btn" href="08-商品智能体信息.html">查看商品数据来源</a></div>
+</div>
+
+<div class="stage-list" style="margin-bottom:16px">
+  <span class="stage is-done"><span class="stage__no">1</span>商品可发现</span>
+  <span class="stage is-done"><span class="stage__no">2</span>购物车</span>
+  <span class="stage is-done"><span class="stage__no">3</span>结算下单</span>
+  <span class="stage is-current"><span class="stage__no">4</span>商家智能体</span>
+</div>
+
+<div class="agent-layout">
+  <div class="card">
+    <div class="card__header"><h2>木作工坊 · 商家智能体</h2><span class="tag tag--success">DeepSeek</span></div>
+    <div class="chat">
+      <span class="chat__day">会话 s-88213 · 由平台智能体转接</span>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻 · 关于「手作木牌」</div>
+          <div class="msg__bubble"><p>这个木牌能刻字吗？刻字加钱吗？多久能发货？</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">木</span>
+        <div class="msg__body">
+          <div class="msg__meta">商家智能体 · 引用商品 1001</div>
+          <div class="msg__bubble">
+            <p>可以刻字，<strong>免费刻 8 字以内</strong>，超出 8 字需要和匠人另议；刻字会增加 <strong>3 天</strong>工期。</p>
+            <p>木牌现有库存 12 件，未刻字的订单在付款后 2 天内发出，刻字订单按加工完成时间发出。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻</div>
+          <div class="msg__bubble"><p>刻了字的还能退吗？</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">木</span>
+        <div class="msg__body">
+          <div class="msg__meta">商家智能体 · 引用售后政策</div>
+          <div class="msg__bubble">
+            <p>刻字属于定制内容，<strong>非质量问题不支持退换</strong>。如果是磕碰、开裂等质量问题，可以按件发起售后：在订单里提交问题描述和图片，商家会与你协商退款、退货或换货。</p>
+            <p class="inline-note" style="margin-top:8px">定制商品需要在商城定制专区下单，智能体这边只做答疑，不能直接下定制单。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻</div>
+          <div class="msg__bubble"><p>那这个茶杯能装开水吗？容量多少？</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">木</span>
+        <div class="msg__body">
+          <div class="msg__meta">商家智能体 · 引用商品 1003</div>
+          <div class="msg__bubble">
+            <p>粗陶茶杯容量 <strong>320ml</strong>，高温烧制，可以盛装开水；建议避免骤冷骤热，清洗时不要用钢丝球。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg msg--user">
+        <span class="msg__avatar">麻</span>
+        <div class="msg__body">
+          <div class="msg__meta">小麻</div>
+          <div class="msg__bubble"><p>能刻我自己的手写字体吗？</p></div>
+        </div>
+      </div>
+
+      <div class="msg msg--agent">
+        <span class="msg__avatar">木</span>
+        <div class="msg__body">
+          <div class="msg__meta">商家智能体 · 数据不足</div>
+          <div class="msg__bubble">
+            <p>这一点商城没有记录，我不能确认。建议在商品详情页的定制专区查看可选字体，或联系卖家确认后再下单。</p>
+            <p class="inline-note" style="margin-top:8px">数据不足时明确说明，不用猜测作答。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <input class="input" placeholder="继续追问，例如：木牌有多厚？" disabled>
+      <span class="composer__hint">原型演示，不发起真实请求</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card__header"><h2>本轮接口</h2><span class="muted small">POST /api/agent/chat</span></div>
+      <div class="card__body">
+<pre class="code">{
+  <span class="k">"session_id"</span>: <span class="s">"s-88213"</span>,
+  <span class="k">"question"</span>: <span class="s">"这个木牌能刻字吗？刻字加钱吗？"</span>,
+  <span class="k">"context"</span>: {
+    <span class="k">"product_id"</span>: <span class="s">"1001"</span>,
+    <span class="k">"history"</span>: [
+      { <span class="k">"role"</span>: <span class="s">"user"</span>, <span class="k">"content"</span>: <span class="s">"想买个木牌"</span> }
+    ]
+  }
+}</pre>
+        <div class="divider"></div>
+<pre class="code">{
+  <span class="k">"answer"</span>: <span class="s">"可以刻字，免费刻 8 字以内……"</span>,
+  <span class="k">"products"</span>: [<span class="s">"1001"</span>]
+}</pre>
+        <p class="inline-note" style="margin-top:10px"><code>products</code> 表示「回答涉及的商品」，不是推荐；无关联时返回空数组。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>引用商品</h2></div>
+      <div class="card__body">
+        <div class="mini-product" style="margin-bottom:10px">
+          <span class="mini-product__thumb">牌</span>
+          <div class="mini-product__body">
+            <strong>手作木牌 · 榉木</strong>
+            <small>1001 · 榉木 · 15 × 6 cm · 可刻字 8 字以内</small>
+            <div class="mini-product__price">¥68.00</div>
+          </div>
+        </div>
+        <div class="mini-product">
+          <span class="mini-product__thumb">杯</span>
+          <div class="mini-product__body">
+            <strong>粗陶茶杯</strong>
+            <small>1003 · 高温烧制 · 320ml</small>
+            <div class="mini-product__price">¥42.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <strong>回答边界</strong>
+      <p>只使用商品数据与既有政策作答；价格、工期、库存、政策不得编造。数据不足时明确说明并引导回商城查看或联系卖家。</p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card__header"><h2>三类深度问题</h2></div>
+      <div class="card__body">
+        <div class="check-list">
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>定制</strong><small>能否刻字、字数上限、加价与工期。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>售后</strong><small>退换条件、按件发起、需描述与图片。</small></div></div>
+          <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>规格细节</strong><small>材质、容量、耐温、保养。</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>性能口径</h2></div>
+      <div class="card__body">
+        <div class="kpi-row">
+          <div class="kpi"><span class="kpi__label">本次响应</span><strong>1.24 s</strong><small>目标 ≤ 10 s</small></div>
+          <div class="kpi"><span class="kpi__label">会话轮次</span><strong>4</strong><small>同一 session_id</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>本商城 /api/agent/chat</code></span></div><div class="proto-nav"><a href="05-补全地址与接管支付.html">← 上一页</a><a href="index.html">原型总览</a><a href="07-卖家-智能体接入.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

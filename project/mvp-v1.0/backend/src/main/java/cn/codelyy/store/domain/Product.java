@@ -17,8 +17,6 @@ public class Product {
     private String description;
     @Column(name = "image_urls", length = 6000)
     private String imageUrls;
-    @Column(name = "active_slot")
-    private Boolean activeSlot;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20)
     private ProductStatus status;
     @Column(name = "created_at", nullable = false)
@@ -36,6 +34,10 @@ public class Product {
     private String artisanBio;
     @Column(length=8192)
     private String customizationOptions;
+
+    @Lob private String agentInformation;
+    public String getAgentInformation() { return agentInformation; }
+    public void setAgentInformation(String value) { agentInformation = value; }
 
     public String getCustomizationOptions() { return customizationOptions; }
     public void setCustomizationOptions(String value) { customizationOptions = value; }
@@ -65,8 +67,6 @@ public class Product {
     public void setDescription(String value) { description = value; }
     public String getImageUrls() { return imageUrls; }
     public void setImageUrls(String value) { imageUrls = value; }
-    public Boolean getActiveSlot() { return activeSlot; }
-    public void setActiveSlot(Boolean value) { activeSlot = value; }
     public ProductStatus getStatus() { return status; }
     public void setStatus(ProductStatus value) { status = value; }
     public LocalDateTime getCreatedAt() { return createdAt; }

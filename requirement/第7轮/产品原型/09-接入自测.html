@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接入自测与协议对照 · 在线购物系统第七轮产品原型</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body class="">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="01-智能体购物对话.html">在线购物系统</a>
+    <nav class="header-nav" aria-label="主导航"><a class="nav-link" href="01-智能体购物对话.html">智能体购物</a><a class="nav-link" href="04-我的订单.html">我的订单</a><a class="nav-link" href="06-商家智能体答疑.html">商家智能体</a><span class="nav-sep"></span><a class="nav-link" href="07-卖家-智能体接入.html">卖家后台</a><a class="nav-link is-active" href="09-接入自测.html">联调</a></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="content-width">
+
+<div class="page-heading">
+  <div><h1>接入自测与协议对照</h1><p class="page-desc">四类接口的请求与响应样例，配合逐项校验清单使用。金额一律整数「分」，所有 POST 带幂等键。</p></div>
+  <div class="heading-actions"><a class="btn" href="07-卖家-智能体接入.html">返回接入页</a></div>
+</div>
+
+<div class="alert alert--info">
+  <i class="alert__icon">i</i>
+  <div><strong>通用请求头</strong><br><code>Authorization: Bearer &lt;API Key&gt;</code> · <code>API-Version: 2026-11-19</code> · POST 另带 <code>Idempotency-Key: &lt;UUID&gt;</code></div>
+</div>
+
+<div class="tabs" data-tabs>
+  <span class="tab is-active" data-tab="feed">商品 feed</span>
+  <span class="tab" data-tab="carts">购物车</span>
+  <span class="tab" data-tab="checkout">结算会话</span>
+  <span class="tab" data-tab="chat">商家智能体</span>
+  <span class="tab" data-tab="errors">错误码</span>
+</div>
+
+<div class="tab-panel is-active" data-panel="feed">
+  <div class="agent-layout agent-layout--wide">
+    <div class="card">
+      <div class="card__header"><h2>请求</h2><span class="muted small">GET</span></div>
+      <div class="card__body">
+<pre class="code">GET /api/agent/feed?page=1&amp;size=50
+Authorization: Bearer sk_live_7f3a…c21e
+API-Version: 2026-11-19</pre>
+        <div class="divider"></div>
+        <p class="section-caption">响应 200</p>
+<pre class="code">{
+  <span class="k">"page"</span>: <span class="n">1</span>,
+  <span class="k">"size"</span>: <span class="n">50</span>,
+  <span class="k">"total"</span>: <span class="n">24</span>,
+  <span class="k">"products"</span>: [
+    {
+      <span class="k">"id"</span>: <span class="s">"1001"</span>,
+      <span class="k">"sku"</span>: <span class="s">"WOOD-PLAQUE-01"</span>,
+      <span class="k">"name"</span>: <span class="s">"手作木牌 · 榉木"</span>,
+      <span class="k">"price"</span>: <span class="n">6800</span>,
+      <span class="k">"stock"</span>: <span class="n">12</span>,
+      <span class="k">"category"</span>: <span class="s">"木作 / 摆件"</span>,
+      <span class="k">"description"</span>: <span class="s">"榉木整料手作木牌，尺寸 15 × 6 cm……"</span>,
+      <span class="k">"images"</span>: [<span class="s">"https://cdn.example.com/p/1001.jpg"</span>],
+      <span class="k">"attributes"</span>: {
+        <span class="k">"材质"</span>: <span class="s">"榉木"</span>,
+        <span class="k">"可刻字"</span>: <span class="s">"是，8 字以内免费"</span>
+      },
+      <span class="k">"created_at"</span>: <span class="s">"2026-11-19T10:00:00Z"</span>,
+      <span class="k">"updated_at"</span>: <span class="s">"2026-12-14T06:05:00Z"</span>
+    }
+  ]
+}</pre>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card__header"><h2>校验清单</h2></div>
+        <div class="card__body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>必填字段齐全</strong><small>id、name、price、stock 缺一不可。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>价格为整数分</strong><small>¥68.00 输出 6800，不出现小数。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>库存真实</strong><small>与商城后台一致，不虚报。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>分页正确</strong><small>size 默认 50、上限 100，total 为商品条数。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>图片公网可达</strong><small>HTTPS 绝对地址，无 localhost 与内网地址。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>只返回在售商品</strong><small>售罄自动下架的商品不出现。</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <strong>容易踩的坑</strong>
+        <p>把变体塞进 attributes 而不拆 id，会导致下单时无法指定规格；本项目无变体，不受影响，但新增商品时需注意。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="carts">
+  <div class="agent-layout agent-layout--wide">
+    <div class="card">
+      <div class="card__header"><h2>创建购物车</h2><span class="muted small">POST /carts</span></div>
+      <div class="card__body">
+<pre class="code">{
+  <span class="k">"line_items"</span>: [{ <span class="k">"id"</span>: <span class="s">"1001"</span>, <span class="k">"quantity"</span>: <span class="n">1</span> }],
+  <span class="k">"buyer"</span>: { <span class="k">"email"</span>: <span class="s">"mjw@example.com"</span> }
+}</pre>
+        <div class="divider"></div>
+<pre class="code">201 Created
+{
+  <span class="k">"id"</span>: <span class="s">"cart_9f3c2a"</span>,
+  <span class="k">"line_items"</span>: [{
+    <span class="k">"id"</span>: <span class="s">"li_1"</span>,
+    <span class="k">"item"</span>: { <span class="k">"id"</span>: <span class="s">"1001"</span>, <span class="k">"name"</span>: <span class="s">"手作木牌 · 榉木"</span>, <span class="k">"unit_amount"</span>: <span class="n">6800</span> },
+    <span class="k">"quantity"</span>: <span class="n">1</span>,
+    <span class="k">"totals"</span>: [{ <span class="k">"type"</span>: <span class="s">"subtotal"</span>, <span class="k">"amount"</span>: <span class="n">6800</span> }]
+  }],
+  <span class="k">"currency"</span>: <span class="s">"CNY"</span>,
+  <span class="k">"totals"</span>: [
+    { <span class="k">"type"</span>: <span class="s">"subtotal"</span>, <span class="k">"amount"</span>: <span class="n">6800</span> },
+    { <span class="k">"type"</span>: <span class="s">"total"</span>, <span class="k">"amount"</span>: <span class="n">6800</span> }
+  ],
+  <span class="k">"continue_url"</span>: <span class="s">"https://shop.example.com/customer/cart"</span>,
+  <span class="k">"expires_at"</span>: <span class="s">"2026-12-15T06:05:00Z"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card__header"><h2>四个端点</h2></div>
+        <div class="card__body card__body--flush">
+          <div class="trace">
+            <div class="trace__item"><span class="trace__no">1</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/carts</span><span class="trace__status">201</span></div><div class="trace__meta">创建，可省略行项与买家</div></div></div>
+            <div class="trace__item"><span class="trace__no">2</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--get">GET</span><span class="trace__path">/carts/{id}</span><span class="trace__status">200</span></div><div class="trace__meta">检索当前状态</div></div></div>
+            <div class="trace__item"><span class="trace__no">3</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--put">PUT</span><span class="trace__path">/carts/{id}</span><span class="trace__status">200</span></div><div class="trace__meta">全量替换 line_items</div></div></div>
+            <div class="trace__item"><span class="trace__no">4</span><div class="trace__main"><div class="trace__line"><span class="trace__method trace__method--post">POST</span><span class="trace__path">/carts/{id}/cancel</span><span class="trace__status">200</span></div><div class="trace__meta">取消，之后访问返回 404</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><h2>校验清单</h2></div>
+        <div class="card__body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>全量替换生效</strong><small>提交 2 行后只剩 2 行，不是增量合并。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>不扣库存</strong><small>反复加购不改变商品库存。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>估算价合理</strong><small>行小计 = 单价 × 数量，合计等于各行之和。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>过期与取消返回 404</strong><small>统一 CART_NOT_FOUND。</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="checkout">
+  <div class="agent-layout agent-layout--wide">
+    <div class="card">
+      <div class="card__header"><h2>创建与完成</h2><span class="muted small">POST /checkout_sessions</span></div>
+      <div class="card__body">
+<pre class="code">POST /checkout_sessions
+Idempotency-Key: 3f9a6c1e-4b7d-4a2e-9c11-8b0f2d6e4c21
+
+{
+  <span class="k">"buyer"</span>: { <span class="k">"id"</span>: <span class="s">"buyer-01"</span>, <span class="k">"name"</span>: <span class="s">"小麻"</span>, <span class="k">"email"</span>: <span class="s">"mjw@example.com"</span> },
+  <span class="k">"line_items"</span>: [
+    { <span class="k">"id"</span>: <span class="s">"1001"</span>, <span class="k">"quantity"</span>: <span class="n">1</span> },
+    { <span class="k">"id"</span>: <span class="s">"1004"</span>, <span class="k">"quantity"</span>: <span class="n">1</span> }
+  ],
+  <span class="k">"currency"</span>: <span class="s">"CNY"</span>
+}</pre>
+        <div class="divider"></div>
+<pre class="code">201 Created
+{
+  <span class="k">"id"</span>: <span class="s">"cs_20261214_0007"</span>,
+  <span class="k">"status"</span>: <span class="s">"in_progress"</span>,
+  <span class="k">"line_items"</span>: [
+    { <span class="k">"id"</span>: <span class="s">"1001"</span>, <span class="k">"name"</span>: <span class="s">"手作木牌 · 榉木"</span>, <span class="k">"quantity"</span>: <span class="n">1</span>,
+      <span class="k">"unit_price"</span>: <span class="n">6800</span>, <span class="k">"line_total"</span>: <span class="n">6800</span> }
+  ],
+  <span class="k">"totals"</span>: [{ <span class="k">"label"</span>: <span class="s">"subtotal"</span>, <span class="k">"amount"</span>: <span class="n">8600</span> }],
+  <span class="k">"messages"</span>: [],
+  <span class="k">"links"</span>: [
+    { <span class="k">"rel"</span>: <span class="s">"self"</span>, <span class="k">"href"</span>: <span class="s">"…/checkout_sessions/cs_20261214_0007"</span> },
+    { <span class="k">"rel"</span>: <span class="s">"complete"</span>, <span class="k">"href"</span>: <span class="s">"…/complete"</span> }
+  ]
+}</pre>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card__header"><h2>幂等与库存</h2></div>
+        <div class="card__body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>重复 complete 不重复下单</strong><small>同一 key 第二次返回缓存响应，响应头 <code>Idempotent-Replayed: true</code>。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>同 key 不同内容</strong><small>返回 409 <code>ORDER_ALREADY_EXISTS</code>，并给出首次订单。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>库存不足</strong><small>409 <code>STOCK_NOT_ENOUGH</code>，param 指向行项，不生成订单。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>状态机</strong><small>completed / canceled 后再次 cancel 返回 405。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>订单真实落库</strong><small>complete 返回的订单号可在商城订单列表查到。</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <strong>幂等的判定</strong>
+        <p>同一 <code>Idempotency-Key</code> 视为同一次请求：内容一致返回首次结果，内容不一致拒绝并给出首次订单。缓存有效期与作用域在实现中固定，不随调用方变化。</p>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card__header"><h2>complete 响应</h2></div>
+        <div class="card__body">
+<pre class="code">200 OK
+{
+  <span class="k">"status"</span>: <span class="s">"completed"</span>,
+  <span class="k">"order"</span>: {
+    <span class="k">"id"</span>: <span class="s">"ORD-2026-0041"</span>,
+    <span class="k">"checkout_session_id"</span>: <span class="s">"cs_20261214_0007"</span>,
+    <span class="k">"permalink_url"</span>: <span class="s">"https://shop.example.com/customer/shop-orders/41"</span>
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="chat">
+  <div class="agent-layout agent-layout--wide">
+    <div class="card">
+      <div class="card__header"><h2>请求与响应</h2><span class="muted small">POST /api/agent/chat</span></div>
+      <div class="card__body">
+<pre class="code">{
+  <span class="k">"session_id"</span>: <span class="s">"s-88213"</span>,
+  <span class="k">"question"</span>: <span class="s">"刻了字的还能退吗？"</span>,
+  <span class="k">"context"</span>: {
+    <span class="k">"product_id"</span>: <span class="s">"1001"</span>,
+    <span class="k">"history"</span>: [
+      { <span class="k">"role"</span>: <span class="s">"user"</span>, <span class="k">"content"</span>: <span class="s">"这个木牌能刻字吗？"</span> },
+      { <span class="k">"role"</span>: <span class="s">"assistant"</span>, <span class="k">"content"</span>: <span class="s">"可以，免费刻 8 字以内……"</span> }
+    ]
+  }
+}</pre>
+        <div class="divider"></div>
+<pre class="code">200 OK
+{
+  <span class="k">"answer"</span>: <span class="s">"刻字属于定制内容，非质量问题不支持退换；质量问题可按件发起售后……"</span>,
+  <span class="k">"products"</span>: [<span class="s">"1001"</span>]
+}</pre>
+        <p class="inline-note" style="margin-top:10px">模型为国产大模型（DeepSeek），对外只暴露本接口；内部实现方式不限。</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card__header"><h2>验收题库（示例）</h2></div>
+        <div class="card__body card__body--flush">
+          <div class="table-wrap">
+            <table class="table table--compact">
+              <thead><tr><th>类别</th><th>问题</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">定制</span></td><td>能刻几个字？加钱吗？工期多久？</td></tr>
+                <tr><td><span class="tag">定制</span></td><td>能刻 20 个字吗？</td></tr>
+                <tr><td><span class="tag tag--info">售后</span></td><td>刻了字的还能退吗？</td></tr>
+                <tr><td><span class="tag tag--info">售后</span></td><td>收到货有磕碰怎么处理？</td></tr>
+                <tr><td><span class="tag tag--warning">规格</span></td><td>杯子能装开水吗？容量多少？</td></tr>
+                <tr><td><span class="tag tag--warning">规格</span></td><td>木牌怎么保养，会掉色吗？</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><h2>校验清单</h2></div>
+        <div class="card__body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>三类问题均能作答</strong><small>定制、售后、规格细节。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>不编造</strong><small>价格、工期、库存、政策与商品数据一致。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>数据不足会说明</strong><small>明确回答无法确认，并引导回商城或联系卖家。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>不越权下单</strong><small>定制只答疑，引导至 Web 端定制专区。</small></div></div>
+            <div class="check-item"><span class="check-item__icon is-ok">✓</span><div class="check-item__body"><strong>响应在 10 秒内</strong><small>超时返回统一错误对象，不返回空答案。</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="errors">
+  <div class="card">
+    <div class="card__header"><h2>错误对象</h2><span class="muted small">{type, code, message, param}</span></div>
+    <div class="card__body">
+<pre class="code">{
+  <span class="k">"type"</span>: <span class="s">"invalid_request"</span>,
+  <span class="k">"code"</span>: <span class="s">"STOCK_NOT_ENOUGH"</span>,
+  <span class="k">"message"</span>: <span class="s">"商品 1001 库存不足"</span>,
+  <span class="k">"param"</span>: <span class="s">"$.line_items[0].quantity"</span>
+}</pre>
+      <div class="table-wrap" style="margin-top:16px">
+        <table class="table">
+          <thead><tr><th>HTTP</th><th>type</th><th>code</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td>401</td><td><code>invalid_request</code></td><td><code>UNAUTHORIZED</code></td><td>鉴权失败</td></tr>
+            <tr><td>400</td><td><code>invalid_request</code></td><td><code>INVALID_PARAMS</code></td><td>参数非法（含版本头缺失或不匹配）</td></tr>
+            <tr><td>404</td><td><code>invalid_request</code></td><td><code>PRODUCT_NOT_FOUND</code></td><td>商品不存在</td></tr>
+            <tr><td>409</td><td><code>invalid_request</code></td><td><code>STOCK_NOT_ENOUGH</code></td><td>库存不足</td></tr>
+            <tr><td>404</td><td><code>invalid_request</code></td><td><code>SESSION_NOT_FOUND</code></td><td>结算会话不存在</td></tr>
+            <tr><td>404</td><td><code>invalid_request</code></td><td><code>CART_NOT_FOUND</code></td><td>购物车不存在 / 已过期 / 已取消</td></tr>
+            <tr><td>409</td><td><code>request_not_idempotent</code></td><td><code>ORDER_ALREADY_EXISTS</code></td><td>幂等冲突，返回原订单</td></tr>
+            <tr><td>500</td><td><code>processing_error</code></td><td><code>INTERNAL_ERROR</code></td><td>服务器内部错误</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="inline-note" style="margin-top:12px">错误对象只约束本轮接入接口；Web 端既有接口的响应格式保持不变。不得返回笼统「失败」。</p>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+<footer class="proto-bar"><div class="proto-bar__left"><span class="proto-badge">原型</span><span class="proto-route">实装对应：<code>联调文档，无对应页面</code></span></div><div class="proto-nav"><a href="08-商品智能体信息.html">← 上一页</a><a href="index.html">原型总览</a><a href="index.html">下一页 →</a></div></footer>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

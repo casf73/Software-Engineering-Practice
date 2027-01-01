@@ -1,11 +1,10 @@
 package cn.codelyy.store;
 
-import cn.codelyy.store.domain.IntentStatus;
-import cn.codelyy.store.repository.IntentRepository;
 import cn.codelyy.store.repository.ProductRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,10 +18,10 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.io.IOException;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -39,12 +38,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class StoreFlowIntegrationTest {
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper mapper;
-    @Autowired private IntentRepository intents;
     @Autowired private ProductRepository products;
 
     @BeforeEach
     void clearTestData() {
-        intents.deleteAll();
         products.deleteAll();
     }
 
@@ -53,7 +50,7 @@ class StoreFlowIntegrationTest {
     @DisplayName("T01 卖家登录、鉴权和退出")
     void sellerLoginAndAuthorization(Path instanceFile) throws Exception {
         String wrongPassword = fixture(instanceFile).path("input").path("wrongPassword").asText();
-        mvc.perform(get("/api/seller/workbench")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/seller/products")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/seller/login").contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(Map.of("username", "admin", "password", wrongPassword))))
                 .andExpect(status().isUnauthorized());
@@ -62,9 +59,9 @@ class StoreFlowIntegrationTest {
         JsonNode state = body(mvc.perform(get("/api/seller/session").session(session))
                 .andExpect(status().isOk()).andReturn());
         assertTrue(state.path("authenticated").asBoolean());
-        mvc.perform(get("/api/seller/workbench").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/api/seller/products").session(session)).andExpect(status().isOk());
         mvc.perform(post("/api/seller/logout").session(session)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/seller/workbench").session(session)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/seller/products").session(session)).andExpect(status().isUnauthorized());
     }
 
     @ParameterizedTest(name = "T02 {index} {0}")
@@ -97,149 +94,42 @@ class StoreFlowIntegrationTest {
         assertEquals(updatedName, changed.path("name").asText());
         assertEquals(updatedName, body(mvc.perform(get("/api/public/products/current"))
                 .andExpect(status().isOk()).andReturn()).path("name").asText());
-
     }
 
-    @ParameterizedTest(name = "T03 {index} {0}")
-    @MethodSource("casesT03")
-    @DisplayName("T03 买家提交、唯一口令码、FIFO、撤销、重排和作废")
-    void queueAndIntentActions(Path instanceFile) throws Exception {
-        String phonePrefix = fixture(instanceFile).path("input").path("phonePrefix").asText();
-        MockHttpSession session = login();
-        createProduct(session);
-        mvc.perform(post("/api/public/intents").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"\",\"phone\":\"13800000001\"}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/public/intents").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"甲\",\"phone\":\"\"}"))
-                .andExpect(status().isBadRequest());
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #2-#10）")
+    @Test
+    @DisplayName("T03 买家提交、唯一口令码、FIFO、撤销、重排和作废（已停用）")
+    void queueAndIntentActions() {}
 
-        String a = submit("甲", phone(phonePrefix, 1));
-        String b = submit("乙", phone(phonePrefix, 2));
-        String c = submit("丙", phone(phonePrefix, 3));
-        assertNotEquals(a, b);
-        assertNotEquals(b, c);
-        assertEquals(1, query(a).path("position").asInt());
-        assertEquals(2, query(b).path("position").asInt());
-        assertEquals(3, query(c).path("position").asInt());
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #6-#7、#11）")
+    @Test
+    @DisplayName("T04 开始交易只选队首，冻结期间等待者可撤销，交易者不可撤销（已停用）")
+    void tradeFreezeAndCancellation() {}
 
-        mvc.perform(delete("/api/public/intents/{passcode}", b)).andExpect(status().isNoContent());
-        invalidCode(b);
-        assertEquals(2, query(c).path("position").asInt());
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#10-#11）")
+    @Test
+    @DisplayName("T05 交易失败并作废（已停用）")
+    void failedTradeVoidsCurrentIntent() {}
 
-        long aId = intentId(session, "甲");
-        process(session, aId, "REQUEUE");
-        assertEquals(2, query(a).path("position").asInt());
-        assertEquals(1, query(c).path("position").asInt());
-        process(session, intentId(session, "丙"), "VOID");
-        invalidCode(c);
-        assertEquals(1, query(a).path("position").asInt());
-    }
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #6-#7、#10-#11）")
+    @Test
+    @DisplayName("T06 交易失败并重排（已停用）")
+    void failedTradeRequeuesWithSameCode() {}
 
-    @ParameterizedTest(name = "T04 {index} {0}")
-    @MethodSource("casesT04")
-    @DisplayName("T04 开始交易只选队首，冻结期间等待者可撤销，交易者不可撤销")
-    void tradeFreezeAndCancellation(Path instanceFile) throws Exception {
-        String phonePrefix = fixture(instanceFile).path("input").path("phonePrefix").asText();
-        MockHttpSession session = login();
-        createProduct(session);
-        String a = submit("甲", phone(phonePrefix, 1));
-        String b = submit("乙", phone(phonePrefix, 2));
-        String c = submit("丙", phone(phonePrefix, 3));
-
-        JsonNode active = startTrade(session);
-        assertEquals("甲", active.path("name").asText());
-        assertEquals("IN_TRADE", query(a).path("status").asText());
-        assertEquals("IN_TRADE", body(mvc.perform(get("/api/public/products/current"))
-                .andExpect(status().isOk()).andReturn()).path("status").asText());
-        mvc.perform(post("/api/public/intents").contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(new BuyerRequest("丁", phone(phonePrefix, 4)))))
-                .andExpect(status().isConflict());
-        mvc.perform(delete("/api/public/intents/{passcode}", a)).andExpect(status().isConflict());
-        mvc.perform(post("/api/seller/products/current/delist").session(session))
-                .andExpect(status().isConflict());
-
-        mvc.perform(delete("/api/public/intents/{passcode}", b)).andExpect(status().isNoContent());
-        invalidCode(b);
-        assertEquals(1, query(c).path("position").asInt());
-    }
-
-    @ParameterizedTest(name = "T05 {index} {0}")
-    @MethodSource("casesT05")
-    @DisplayName("T05 交易失败并作废：商品恢复在售，不自动开始下一笔")
-    void failedTradeVoidsCurrentIntent(Path instanceFile) throws Exception {
-        String phonePrefix = fixture(instanceFile).path("input").path("phonePrefix").asText();
-        MockHttpSession session = login();
-        createProduct(session);
-        String a = submit("甲", phone(phonePrefix, 1));
-        String b = submit("乙", phone(phonePrefix, 2));
-        long activeId = startTrade(session).path("id").asLong();
-        finishTrade(session, activeId, false, "VOID");
-
-        invalidCode(a);
-        assertEquals(1, query(b).path("position").asInt());
-        assertEquals("ON_SALE", body(mvc.perform(get("/api/public/products/current"))
-                .andExpect(status().isOk()).andReturn()).path("status").asText());
-        JsonNode workbench = workbench(session);
-        assertTrue(workbench.path("activeIntent").isNull());
-        assertEquals(1, workbench.path("waitingCount").asInt());
-        assertEquals(IntentStatus.TRADE_FAILED, intents.findAll().stream()
-                .filter(intent -> "甲".equals(intent.getName())).findFirst().orElseThrow().getStatus());
-    }
-
-    @ParameterizedTest(name = "T06 {index} {0}")
-    @MethodSource("casesT06")
-    @DisplayName("T06 交易失败并重排：原口令码继续有效，买家回到队尾")
-    void failedTradeRequeuesWithSameCode(Path instanceFile) throws Exception {
-        String phonePrefix = fixture(instanceFile).path("input").path("phonePrefix").asText();
-        MockHttpSession session = login();
-        createProduct(session);
-        String a = submit("甲", phone(phonePrefix, 1));
-        String b = submit("乙", phone(phonePrefix, 2));
-        long activeId = startTrade(session).path("id").asLong();
-        finishTrade(session, activeId, false, "REQUEUE");
-
-        assertEquals("WAITING", query(a).path("status").asText());
-        assertEquals(2, query(a).path("position").asInt());
-        assertEquals(1, query(b).path("position").asInt());
-        assertEquals("ON_SALE", query(a).path("productStatus").asText());
-        assertTrue(workbench(session).path("activeIntent").isNull());
-    }
-
-    @ParameterizedTest(name = "T07 {index} {0}")
-    @MethodSource("casesT07")
-    @DisplayName("T07 交易成功：商品下架、剩余意向失败、全部口令码失效")
-    void successfulTradeDelistsProduct(Path instanceFile) throws Exception {
-        String phonePrefix = fixture(instanceFile).path("input").path("phonePrefix").asText();
-        MockHttpSession session = login();
-        createProduct(session);
-        String a = submit("甲", phone(phonePrefix, 1));
-        String b = submit("乙", phone(phonePrefix, 2));
-        long activeId = startTrade(session).path("id").asLong();
-        finishTrade(session, activeId, true, null);
-
-        mvc.perform(get("/api/public/products/current")).andExpect(status().isNotFound());
-        invalidCode(a);
-        invalidCode(b);
-        assertEquals(IntentStatus.TRADE_SUCCESS, intents.findAll().stream()
-                .filter(intent -> "甲".equals(intent.getName())).findFirst().orElseThrow().getStatus());
-        assertEquals(IntentStatus.TRADE_FAILED, intents.findAll().stream()
-                .filter(intent -> "乙".equals(intent.getName())).findFirst().orElseThrow().getStatus());
-        assertEquals("ON_SALE", createProduct(session).path("status").asText());
-    }
+    @Disabled("随 V6.0 功能退役停用（对应删除清单 #7、#10-#11）")
+    @Test
+    @DisplayName("T07 交易成功（已停用）")
+    void successfulTradeDelistsProduct() {}
 
     @ParameterizedTest(name = "T08 {index} {0}")
     @MethodSource("casesT08")
-    @DisplayName("T08 卖家主动下架：停止接受意向、口令码失效、允许发布下一件")
+    @DisplayName("T08 卖家主动下架并允许发布下一件")
     void sellerDelistsProduct(Path instanceFile) throws Exception {
-        String phonePrefix = fixture(instanceFile).path("input").path("phonePrefix").asText();
         MockHttpSession session = login();
         createProduct(session);
-        String code = submit("甲", phone(phonePrefix, 1));
         mvc.perform(post("/api/seller/products/current/delist").session(session))
                 .andExpect(status().isNoContent());
         mvc.perform(get("/api/public/products/current")).andExpect(status().isNotFound());
-        invalidCode(code);
         assertEquals("ON_SALE", createProduct(session).path("status").asText());
     }
 
@@ -317,11 +207,6 @@ class StoreFlowIntegrationTest {
 
     private static Stream<Path> casesT01() { return fixturePaths("T01").limit(3); }
     private static Stream<Path> casesT02() { return fixturePaths("T02").limit(3); }
-    private static Stream<Path> casesT03() { return fixturePaths("T03").limit(3); }
-    private static Stream<Path> casesT04() { return fixturePaths("T04").limit(3); }
-    private static Stream<Path> casesT05() { return fixturePaths("T05").limit(3); }
-    private static Stream<Path> casesT06() { return fixturePaths("T06").limit(3); }
-    private static Stream<Path> casesT07() { return fixturePaths("T07").limit(3); }
     private static Stream<Path> casesT08() { return fixturePaths("T08").limit(3); }
     private static Stream<Path> casesT09() { return fixturePaths("T09").limit(3); }
     private static Stream<Path> casesT10() { return fixturePaths("T10").limit(3); }
@@ -347,11 +232,6 @@ class StoreFlowIntegrationTest {
         return mapper.readTree(Files.readString(path, StandardCharsets.UTF_8));
     }
 
-    private String phone(String prefix, int lastDigit) {
-        assertEquals(10, prefix.length(), "测试数据 phonePrefix 应为 10 位");
-        return prefix + lastDigit;
-    }
-
     private MockHttpSession login() throws Exception {
         MvcResult result = mvc.perform(post("/api/seller/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"admin\",\"password\":\"123456\"}"))
@@ -373,58 +253,7 @@ class StoreFlowIntegrationTest {
         return "{\"name\":\"" + name + "\",\"price\":" + price + ",\"description\":\"测试描述\",\"images\":[]}";
     }
 
-    private String submit(String name, String phone) throws Exception {
-        String payload = mapper.writeValueAsString(new BuyerRequest(name, phone));
-        JsonNode issued = body(mvc.perform(post("/api/public/intents").contentType(MediaType.APPLICATION_JSON)
-                        .content(payload)).andExpect(status().isCreated()).andReturn());
-        String code = issued.path("passcode").asText();
-        assertFalse(code.isBlank());
-        return code;
-    }
-
-    private JsonNode query(String code) throws Exception {
-        return body(mvc.perform(get("/api/public/intents/{passcode}", code))
-                .andExpect(status().isOk()).andReturn());
-    }
-
-    private void invalidCode(String code) throws Exception {
-        mvc.perform(get("/api/public/intents/{passcode}", code)).andExpect(status().isNotFound());
-    }
-
-    private JsonNode workbench(MockHttpSession session) throws Exception {
-        return body(mvc.perform(get("/api/seller/workbench").session(session))
-                .andExpect(status().isOk()).andReturn());
-    }
-
-    private long intentId(MockHttpSession session, String name) throws Exception {
-        for (JsonNode row : workbench(session).path("intents")) {
-            if (name.equals(row.path("name").asText())) return row.path("id").asLong();
-        }
-        throw new AssertionError("没有找到买家：" + name);
-    }
-
-    private void process(MockHttpSession session, long id, String action) throws Exception {
-        mvc.perform(post("/api/seller/intents/{id}/action", id).session(session)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"" + action + "\"}"))
-                .andExpect(status().isNoContent());
-    }
-
-    private JsonNode startTrade(MockHttpSession session) throws Exception {
-        return body(mvc.perform(post("/api/seller/trades/start").session(session))
-                .andExpect(status().isOk()).andReturn());
-    }
-
-    private void finishTrade(MockHttpSession session, long id, boolean success, String disposition) throws Exception {
-        String payload = mapper.writeValueAsString(new TradeResult(success, disposition));
-        mvc.perform(post("/api/seller/trades/{id}/result", id).session(session)
-                        .contentType(MediaType.APPLICATION_JSON).content(payload))
-                .andExpect(status().isNoContent());
-    }
-
     private JsonNode body(MvcResult result) throws Exception {
         return mapper.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
-
-    private record BuyerRequest(String name, String phone) {}
-    private record TradeResult(boolean success, String disposition) {}
 }

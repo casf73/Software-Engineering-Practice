@@ -1,5 +1,11 @@
 import http from './http'
 
+export async function addOneToCart(productId) {
+  const { data } = await commerceApi.cart()
+  const item = data.find(row => row.productId === productId)
+  return commerceApi.quantity(productId, (item?.quantity ?? 0) + 1)
+}
+
 export const commerceApi = {
   // 购物车
   cart: () => http.get('/customer/cart'),
@@ -27,7 +33,7 @@ export const commerceApi = {
   updateAddress: (id, data) => http.put('/customer/addresses/' + id, data),
   deleteAddress: id => http.delete('/customer/addresses/' + id),
   order: id => http.get('/customer/shop-orders/' + id),
-  pay: (id, result) => http.post('/customer/shop-orders/' + id + '/payment', { result }),
+  pay: (id, result, channel) => http.post('/customer/shop-orders/' + id + '/payment', { result, channel }),
   ship: (id, data) => http.put('/seller/shop-orders/' + id + '/shipment', data),
   orderSupport: id => http.get('/customer/shop-orders/' + id + '/after-sales'),
   applySupport: (id, data) => http.post('/customer/shop-orders/' + id + '/after-sales', data),
